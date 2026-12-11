@@ -8,13 +8,13 @@
 }
 .erro-404__grade {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: var(--e-7);
   align-items: center;
 }
 @media (max-width: 860px) {
   .erro-404__grade {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .erro-404__ilustracao {
     order: -1;
@@ -26,7 +26,7 @@
   margin: 0 0 var(--e-2);
   font-family: var(--fonte-ui);
   font-weight: 800;
-  font-size: clamp(4.5rem, 3rem + 7vw, 8rem);
+  font-size: min(clamp(4.5rem, 3rem + 7vw, 8rem), 33vw);
   line-height: 0.9;
   letter-spacing: -0.04em;
   background: linear-gradient(

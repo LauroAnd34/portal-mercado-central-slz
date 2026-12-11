@@ -1,0 +1,10 @@
+Modelos 3D usados no tour (todos gratuitos)
+- Poly Haven (CC0): estante de metal, caixotes, cadeiras monobloco, cestos, banquinhos, vassouras etc.
+- BlenderKit (licença Royalty Free, gratuitos): chapéus de palha e sombreiro, panelas, caçarola, chaleira,
+  churrasqueira, mesas e cadeira plásticas, engradados, isopor, geladeira, abajur de palha, saco de juta,
+  banco plástico, motos (Suzuki e scooter) e carro sedan.
+As redes de dormir (com varanda de crochê) foram modeladas no próprio script.
+Arquivo único do tour: Mercado_Central_Tour.html (abre direto no navegador).
+- Texturas fotográficas Poly Haven (CC0): concrete_floor_worn_001 (piso), dirty_concrete (reboco externo),
+  plastered_wall_04, painted_plaster_wall, worn_planks (madeira), corrugated_iron_02 (chapa).
+- Ventilador de teto: Poly Haven (CC0).

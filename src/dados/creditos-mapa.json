@@ -1,0 +1,107 @@
+{
+  "mercado-da-cidade": {
+    "lugar": "Fachada do Mercado da Cidade, com painéis azuis e verdes e a placa sobre a entrada",
+    "autor": "Acervo do projeto do Mercado Central",
+    "licenca": "Imagem do livro"
+  },
+  "mercado-central": {
+    "lugar": "Foto histórica da fachada do antigo Mercado Central de São Luís",
+    "autor": "Álbum do Maranhão, p. 77",
+    "licenca": "Registro histórico do prédio antigo"
+  },
+  "palacio-dos-leoes": {
+    "lugar": "Fachada e entrada do Palácio dos Leões em São Luís",
+    "autor": "Bruno David Goulart Sampaio",
+    "licenca": "CC BY-SA 4.0 · redimensionada e com tratamento de cor",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Fachada_do_Pal%C3%A1cio_Dos_Le%C3%B5es.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "fonte-das-pedras": {
+    "lugar": "Fonte das Pedras",
+    "autor": "Nila Rosa Bittencourt",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Fonte_das_Pedras_-_S%C3%A3o_Lu%C3%ADs_-_20240914161156.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "praca-goncalves-dias": {
+    "lugar": "Praça Gonçalves Dias",
+    "autor": "Vitória Rodri",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Pra%C3%A7a_Gon%C3%A7alves_Dias_-_S%C3%A3o_Lu%C3%ADs_-.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "igreja-do-carmo": {
+    "lugar": "Igreja do Carmo",
+    "autor": "Marcus Soares",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Convento_e_Igreja_de_Nossa_Senhora_do_Carmo_-_S%C3%A3o_Lu%C3%ADs.JPG",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "igreja-de-santo-antonio": {
+    "lugar": "Igreja de Santo Antônio",
+    "autor": "Marcus Soares",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Igreja_de_Santo_Ant%C3%B4nio_-_S%C3%A3o_Lu%C3%ADs_-_MA.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "museu-historico": {
+    "lugar": "Museu Histórico e Artístico do Maranhão",
+    "autor": "Ciriice",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Museu_Hist%C3%B3rico_e_Art%C3%ADstico_do_Maranh%C3%A3o_-_S%C3%A3o_Lu%C3%ADs_-_20240914150018.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "museu-da-gastronomia": {
+    "lugar": "Museu da Gastronomia Maranhense",
+    "autor": "Ramsessantos",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Museu_da_Gastronomia_Maranhense.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "forte-santo-antonio": {
+    "lugar": "Forte de Santo Antônio da Barra",
+    "autor": "MTur Destinos",
+    "licenca": "Public domain",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Douglasjunior_Forte_Santo_Antonio_S%C3%A3o_Luis_MA_(26994370348).jpg"
+  },
+  "praia-sao-marcos": {
+    "lugar": "Praia de São Marcos",
+    "autor": "MTur Destinos",
+    "licenca": "Public domain",
+    "fonte": "https://commons.wikimedia.org/wiki/File:DouglasJunior_Praia_de_S%C3%A3o_Marcos_S%C3%A3o_Luis_MA_(25992562807).jpg"
+  },
+  "praia-olho-dagua": {
+    "lugar": "Praia do Olho d’Água",
+    "autor": "Otávio Nogueira from Fortaleza, BR",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Olho_d%27%C3%81gua_-2_(53227194134).jpg",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "sitio-do-fisico": {
+    "lugar": "Sítio do Físico",
+    "autor": "Ciriice",
+    "licenca": "CC BY-SA 4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:S%C3%ADtio_do_F%C3%ADsico_-_Ru%C3%ADnas_do_S%C3%ADtio_do_F%C3%ADsico_(4).jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "parque-do-bacanga": {
+    "lugar": "Paisagem do Bacanga, com vegetação às margens do rio",
+    "autor": "Joraga jo",
+    "licenca": "CC BY-SA 4.0 · redimensionada e com tratamento de cor",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Paisagem_no_bacanga.jpg",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "praia-ponta-dareia": {
+    "lugar": "Praia da Ponta d’Areia",
+    "autor": "Lyssuel Calvet",
+    "licenca": "CC BY 2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ponta_da_Areia_(S%C3%A3o_Lu%C3%ADs).jpg",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "cafua-das-merces": {
+    "autor": "Secretaria de Cultura do Maranhão",
+    "licenca": "Divulgação",
+    "fonte": "https://www.cultura.ma.gov.br/noticias/exposicao-arte-ancestral-destaca-a-forca-dos-voduns-e-orixas-no-maranhao",
+    "lugar": "Cafuá das Mercês (Museu do Negro)"
+  }
+}

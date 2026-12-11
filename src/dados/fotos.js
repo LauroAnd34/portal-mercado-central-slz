@@ -450,6 +450,8 @@ export function srcsetDaFoto(chave) {
 
 /** Foto de cada ponto turístico do mapa (id do ponto → chave da foto). */
 export const FOTO_DO_PONTO = Object.freeze({
+  'mercado-central': 'mercado-central-frutaria',
+  'mercado-da-cidade': 'mercado-cidade-temperos',
   'rua-portugal': 'rua-portugal',
   'palacio-dos-leoes': 'palacio-dos-leoes',
   'teatro-arthur-azevedo': 'teatro-arthur-azevedo',

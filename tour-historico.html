@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- @include cabeca.html -->
+    <title>Tour histórico em 3D | Portal do Mercado Central de São Luís</title>
+    <meta
+      name="description"
+      content="Explore o prédio antigo do Mercado Central de São Luís em um tour interativo em 3D."
+    />
+    <link rel="canonical" href="%VITE_ENDERECO_SITE%tour-historico.html" />
+  </head>
+  <body class="pagina-tour">
+    <!-- @include cabecalho.html pagina=inicio -->
+    <main id="conteudo" tabindex="-1">
+      <section class="container tour" aria-labelledby="tour-titulo" data-tour-painel>
+        <header class="tour__cabecalho">
+          <a class="tour__voltar" href="./index.html#ontem-e-amanha">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" /></svg>
+            Ontem e amanhã
+          </a>
+          <h1 id="tour-titulo">Tour pelo Mercado antigo</h1>
+          <p>Reconstituição em 3D baseada no levantamento do prédio e em fotos de 2023.</p>
+        </header>
+
+        <div class="tour__conteudo">
+          <div class="tour__visual">
+            <div class="tour__palco" data-tour="palco">
+              <canvas
+                data-tour="c"
+                tabindex="0"
+                aria-label="Cena interativa do Mercado Central"
+                aria-describedby="tour-ajuda"
+              ></canvas>
+              <div class="tour__carga" data-tour="load" role="status">
+                <p data-tour="pt">Carregando o prédio…</p>
+                <progress data-tour="pb" aria-label="Carregamento do tour"></progress>
+              </div>
+              <div class="tour__toque">
+                <div class="tour__joystick" data-tour="joy" aria-hidden="true"><span></span></div>
+                <button class="tour__correr" type="button" data-tour="run" aria-pressed="false">
+                  Correr
+                </button>
+              </div>
+            </div>
+
+            <div class="tour__barra">
+              <div class="tour__posicao" aria-live="polite" aria-atomic="true">
+                <span class="tour__contagem" data-tour="stopCount"></span>
+                <strong data-tour="stopName">Anexo e escadaria</strong>
+              </div>
+              <div class="tour__acoes">
+                <button class="botao botao--secundario" type="button" data-tour="prev" disabled>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" /></svg>
+                  Voltar
+                </button>
+                <button class="botao" type="button" data-tour="next" disabled>
+                  Avançar
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6" /></svg>
+                </button>
+              </div>
+            </div>
+            <label class="tour__salto">
+              Ir para uma parada
+              <select data-tour="select" disabled></select>
+            </label>
+          </div>
+
+          <nav class="tour__roteiro" aria-labelledby="tour-paradas">
+            <h2 id="tour-paradas">Paradas do tour</h2>
+            <ol class="tour__lista" data-tour="stops"></ol>
+          </nav>
+        </div>
+
+        <div class="tour__rodape">
+          <details class="tour__ajuda">
+            <summary>Como explorar</summary>
+            <p id="tour-ajuda">
+              Escolha uma parada ou use Voltar e Avançar. Arraste a cena para olhar ao redor. No
+              computador, selecione a cena, use WASD ou as setas para andar e segure Shift para
+              correr. Na tela de toque, use o joystick à esquerda e toque em Correr para alternar a
+              velocidade. Nas vistas elevadas, arraste para girar.
+            </p>
+          </details>
+          <a href="./tour/CREDITOS_MODELOS.txt">Créditos do tour</a>
+        </div>
+        <noscript><p>Ative o JavaScript para abrir o tour em 3D.</p></noscript>
+      </section>
+    </main>
+    <!-- @include rodape.html -->
+    <script type="module" src="./src/paginas/tour.js"></script>
+  </body>
+</html>

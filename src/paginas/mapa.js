@@ -9,13 +9,14 @@ import { MERCADO_CENTRAL, CATEGORIAS, PONTOS_TURISTICOS } from '../dados/pontos-
 import { criarMapaInterativo } from '../recursos/mapa/mapa-interativo.js';
 import { buscarRota, buscarRotaPorPontos } from '../recursos/mapa/rotas.js';
 import { ROTEIROS } from '../dados/roteiros.js';
-import { FOTOS, FOTO_DO_PONTO, urlDaFoto, srcsetDaFoto } from '../dados/fotos.js';
+import { miniatura, fotoDoMapa } from '../dados/fotos-mapa.js';
 import { rotaGuardadaDoPonto, rotaGuardadaDoRoteiro } from '../recursos/mapa/rotas-guardadas.js';
 import { calcularDistanciaKm, estimarTempos, linkComoChegar } from '../recursos/mapa/geografia.js';
 import {
   prepararPontos,
   filtrarPontos,
   renderizarItem,
+  renderizarFoto,
   renderizarDetalhes,
   renderizarRota,
   textoDeResumo,
@@ -113,7 +114,7 @@ el.busca.addEventListener('input', () => {
 function atualizarLista({ anunciarTotal = false } = {}) {
   const visiveis = filtrarPontos(pontos, estado);
   el.lista.innerHTML = visiveis.length
-    ? visiveis.map((p) => renderizarItem(p, p.id === estado.selecionadoId)).join('')
+    ? visiveis.map((p) => renderizarItem(p, p.id === estado.selecionadoId, miniatura(p.id))).join('')
     : '<li class="ponto-vazio">Nenhum ponto encontrado com esses filtros.</li>';
   const texto = `${visiveis.length} ${visiveis.length === 1 ? 'ponto encontrado' : 'pontos encontrados'}`;
   el.contagem.textContent = texto;
@@ -199,6 +200,7 @@ function selecionar(id, { origem }) {
         <h3 id="detalhes-titulo" tabindex="-1">${escaparHtml(MERCADO_CENTRAL.nome)}</h3>
         <p class="detalhes__endereco">${escaparHtml(MERCADO_CENTRAL.endereco)}</p>
       </div>
+      ${renderizarFoto(fotoDoMapa(id))}
       <p>${escaparHtml(MERCADO_CENTRAL.descricao)}</p>`);
     el.detalhes.classList.remove('detalhes--vazio');
     afastarBotaoAcessibilidade();
@@ -210,10 +212,7 @@ function selecionar(id, { origem }) {
   if (!ponto) return;
   const ehMercado = ponto.id === MERCADO_CENTRAL.id;
   if (ehMercado) estado.origemRota = 'mim';
-  const chaveFoto = FOTO_DO_PONTO[ponto.id];
-  const foto = chaveFoto
-    ? { ...FOTOS[chaveFoto], url: urlDaFoto(chaveFoto), srcset: srcsetDaFoto(chaveFoto) }
-    : null;
+  const foto = fotoDoMapa(ponto.id);
   const deMim = estado.minhaPosicao
     ? {
         coordenadas: estado.minhaPosicao,

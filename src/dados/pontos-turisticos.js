@@ -25,7 +25,6 @@ export const CATEGORIAS = Object.freeze({
   cultura: { nome: 'Museus e cultura', cor: '#c32146', simbolo: 'museu' },
   praias: { nome: 'Praias e orla', cor: '#1a6fa3', simbolo: 'onda' },
   natureza: { nome: 'Natureza e mirantes', cor: '#2f6b3a', simbolo: 'folha' },
-  ilha: { nome: 'Outros municípios da ilha', cor: '#8a5a00', simbolo: 'barco' },
 });
 
 export const PONTOS_TURISTICOS = Object.freeze([
@@ -247,14 +246,6 @@ export const PONTOS_TURISTICOS = Object.freeze([
     descricao: 'Praia extensa e tranquila, com dunas e falésias baixas.',
   },
   {
-    id: 'praia-aracagi',
-    nome: 'Praia do Araçagi',
-    categoria: 'ilha',
-    coordenadas: [-2.4650266, -44.191447],
-    endereco: 'São José de Ribamar',
-    descricao: 'Praia de águas calmas na maré baixa, com barracas de frutos do mar.',
-  },
-  {
     id: 'sitio-do-fisico',
     nome: 'Sítio do Físico',
     categoria: 'natureza',
@@ -270,23 +261,5 @@ export const PONTOS_TURISTICOS = Object.freeze([
     coordenadas: [-2.5925319, -44.275098],
     endereco: 'Bacanga',
     descricao: 'Área verde com trilhas, manguezais e a represa do Batatã.',
-  },
-  {
-    id: 'sao-jose-de-ribamar',
-    nome: 'São José de Ribamar (Santuário e orla)',
-    categoria: 'ilha',
-    coordenadas: [-2.5609115, -44.0559509],
-    endereco: 'São José de Ribamar',
-    descricao:
-      'Cidade vizinha, conhecida pelo santuário de São José e pela orla com a estátua do padroeiro.',
-  },
-  {
-    id: 'raposa',
-    nome: 'Raposa',
-    categoria: 'ilha',
-    coordenadas: [-2.4410095, -44.1104256],
-    endereco: 'Raposa',
-    descricao:
-      'Vila de pescadores famosa pela renda de bilro, pelos passeios de barco e pelos manguezais.',
   },
 ]);

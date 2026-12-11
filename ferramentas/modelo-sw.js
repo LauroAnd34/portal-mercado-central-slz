@@ -62,6 +62,10 @@ self.addEventListener('fetch', (evento) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin) {
+    // Os arquivos grandes do tour são carregados sob demanda.
+    const caminho = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    if (caminho.startsWith('tour/')) return;
+
     if (url.pathname.includes('/assets/')) {
       evento.respondWith(
         caches.match(request).then((guardado) => guardado ?? internetPrimeiro(request)),

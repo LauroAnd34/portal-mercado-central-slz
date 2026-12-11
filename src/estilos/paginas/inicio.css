@@ -880,6 +880,10 @@
 .ontem-amanha__selo:hover {
   background: var(--marca-azul-600);
 }
+a.ontem-amanha__selo,
+a.ontem-amanha__selo:hover {
+  color: #ffffff;
+}
 
 /* ---------- Janela do 3D ---------- */
 /* ---------- Janela do 3D: o prédio ocupa a tela, os botões flutuam por cima ---------- */

@@ -20,7 +20,7 @@ export default defineConfig({
       pastaPublica: resolve(raiz, 'publico'),
       modelo: resolve(raiz, 'ferramentas/modelo-sw.js'),
     }),
-    sitemap({ paginas: ['', 'livro.html', 'mapa.html'] }),
+    sitemap({ paginas: ['', 'livro.html', 'mapa.html', 'tour-historico.html'] }),
   ],
   build: {
     outDir: 'site-pronto',
@@ -30,6 +30,7 @@ export default defineConfig({
         inicio: resolve(raiz, 'index.html'),
         livro: resolve(raiz, 'livro.html'),
         mapa: resolve(raiz, 'mapa.html'),
+        tourHistorico: resolve(raiz, 'tour-historico.html'),
         naoEncontrada: resolve(raiz, '404.html'),
         ingles: resolve(raiz, 'en.html'),
         espanhol: resolve(raiz, 'es.html'),

@@ -70,11 +70,11 @@ export function textoDeResumo(ponto) {
 }
 
 /** HTML de um item da lista. */
-export function renderizarItem(ponto, selecionado) {
+export function renderizarItem(ponto, selecionado, imagem) {
   return `
     <li class="ponto ${selecionado ? 'ponto--selecionado' : ''}" style="--cor-categoria:${ponto.categoriaInfo.cor}">
       <button type="button" class="ponto__botao" data-ponto="${ponto.id}" aria-pressed="${selecionado}">
-        <span class="ponto__marca" aria-hidden="true"></span>
+        ${imagem ? `<img class="ponto__postal" src="${imagem}" alt="" loading="lazy">` : '<span class="ponto__marca" aria-hidden="true"></span>'}
         <span class="ponto__textos">
           <span class="ponto__nome">${escaparHtml(ponto.nome)}</span>
           <span class="ponto__categoria">${escaparHtml(ponto.categoriaInfo.nome)}</span>
@@ -92,10 +92,7 @@ export function renderizarItem(ponto, selecionado) {
 /** HTML do painel de detalhes: o lugar e o "Como chegar" (origem + meio de transporte). */
 export function renderizarDetalhes(ponto, mercado, foto = null, deMim = null, comoChegar = {}) {
   const { origem = 'mercado', meio = 'a-pe', tempos = {}, destinoEhMercado = false } = comoChegar;
-  const figura = foto
-    ? `<figure class="detalhes__foto"><img src="${foto.url}"${foto.srcset ? ` srcset="${foto.srcset}" sizes="380px"` : ''} alt="${escaparHtml(foto.lugar)}" width="900" height="600" />
-        <figcaption>Foto: ${escaparHtml(foto.autor)} · ${escaparHtml(foto.licenca)}</figcaption></figure>`
-    : '';
+  const figura = renderizarFoto(foto);
   const distancias = [
     deMim ? `<strong>${formatarDistancia(deMim.distanciaKm)} de você</strong> (em linha reta)` : '',
     destinoEhMercado
@@ -132,13 +129,13 @@ export function renderizarDetalhes(ponto, mercado, foto = null, deMim = null, co
       <h3 id="detalhes-titulo" tabindex="-1">${escaparHtml(ponto.nome)}</h3>
       <p class="detalhes__endereco">${distancias}</p>
     </div>
+    ${figura}
     <section class="como-chegar" aria-labelledby="como-chegar-titulo">
       <h4 id="como-chegar-titulo" class="como-chegar__titulo">Como chegar</h4>
       ${origens}
       <div class="meios" role="group" aria-label="Meio de transporte">${meios}</div>
       <div class="detalhes__rota" data-area-rota aria-live="polite"></div>
     </section>
-    ${figura}
     <p>${escaparHtml(ponto.descricao)}</p>
     <div class="detalhes__mais">
       <button type="button" class="botao botao--texto botao--pequeno" data-ouvir-ponto>Ouvir</button>
@@ -238,4 +235,15 @@ export function renderizarOnibus(onibus, linkTransporte) {
       Ver a chegada no ${escaparHtml(onibus.app.nome)}<span class="somente-leitor"> (abre o aplicativo ou a loja)</span>
     </a>
     <p class="onibus__fonte">Linhas segundo o <a href="${onibus.fonte.url}" target="_blank" rel="noopener">${onibus.fonte.nome}<span class="somente-leitor"> (abre em nova aba)</span></a>; podem mudar. <a href="${linkTransporte}" target="_blank" rel="noopener">Ver horários e trajeto no Google Maps<span class="somente-leitor"> (abre em nova aba)</span></a></p>`;
+}
+
+export function renderizarFoto(foto) {
+  if (!foto) return '';
+  const credito = escaparHtml(foto.autor);
+  const fonte = foto.fonte ? `<a href="${foto.fonte}" target="_blank" rel="noopener">${credito}</a>` : credito;
+  const licenca = escaparHtml(foto.licenca);
+  return `<figure class="detalhes__foto">
+    <div class="postal"><img src="${foto.url}" alt="${escaparHtml(foto.lugar)}"></div>
+    <figcaption>${foto.editorial ? 'Arte com IA sobre foto de' : 'Foto de'} ${fonte} · ${foto.link ? `<a href="${foto.link}">${licenca}</a>` : licenca}</figcaption>
+  </figure>`;
 }

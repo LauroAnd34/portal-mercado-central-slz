@@ -4,8 +4,9 @@
  */
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { criarIconeDeCategoria, criarIconeDoMercado } from './icones.js';
+import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
+import { miniatura } from '../../dados/fotos-mapa.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
 const caminhoAte = (mercado, ponto) =>
@@ -113,7 +114,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
 
   /* ---------- Marcador central ---------- */
   const marcadorMercado = L.marker(mercado.coordenadas, {
-    icon: criarIconeDoMercado(),
+    icon: criarIconeDeCategoria({ cor: '#bed54a' }, { imagem: miniatura(mercado.id), mercado: true }),
     zIndexOffset: 1000,
     keyboard: true,
     title: mercado.nome,
@@ -130,15 +131,16 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   const marcadores = new Map();
   for (const ponto of pontos) {
     const categoria = categorias[ponto.categoria];
+    const imagem = miniatura(ponto.id);
     const marcador = L.marker(ponto.coordenadas, {
-      icon: criarIconeDeCategoria(categoria),
+      icon: criarIconeDeCategoria(categoria, { imagem }),
       keyboard: true,
       title: ponto.nome,
       riseOnHover: true,
     }).bindTooltip(ponto.nome, { direction: 'top', offset: [0, -40] });
     marcador.on('click', () => aoSelecionar?.(ponto.id));
     marcador.on('add', () => rotularMarcador(marcador, `${ponto.nome} (${categoria.nome})`));
-    marcadores.set(ponto.id, { marcador, ponto, categoria });
+    marcadores.set(ponto.id, { marcador, ponto, categoria, imagem });
   }
 
   let selecionadoId = null;
@@ -177,7 +179,9 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     selecionar(id, { mover = true } = {}) {
       if (selecionadoId && marcadores.has(selecionadoId)) {
         const anterior = marcadores.get(selecionadoId);
-        anterior.marcador.setIcon(criarIconeDeCategoria(anterior.categoria));
+        anterior.marcador.setIcon(
+          criarIconeDeCategoria(anterior.categoria, { imagem: anterior.imagem }),
+        );
         rotularMarcador(anterior.marcador, `${anterior.ponto.nome} (${anterior.categoria.nome})`);
       }
       selecionadoId = id;
@@ -191,8 +195,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         desenharRaios();
         return;
       }
-      const { marcador, ponto, categoria } = marcadores.get(id);
-      marcador.setIcon(criarIconeDeCategoria(categoria, { selecionado: true }));
+      const { marcador, ponto, categoria, imagem } = marcadores.get(id);
+      marcador.setIcon(criarIconeDeCategoria(categoria, { selecionado: true, imagem }));
       rotularMarcador(marcador, `${ponto.nome} (${categoria.nome}), selecionado`);
       desenharRaios();
       // linha destacada Mercado → ponto, até a rota real chegar
@@ -415,7 +419,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   };
 
   desenharRaios();
-  api.mostrarIlhaInteira();
+  mapa.setView(mercado.coordenadas, 16);
   ajustarPeloZoom();
   api.adicionarBotaoTelaCheia();
   // botão único no mapa para voltar a ver tudo (ilha inteira com o Mercado)
@@ -424,8 +428,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     onAdd() {
       const botao = L.DomUtil.create('button', 'mapa__tela-cheia mapa__ilha');
       botao.type = 'button';
-      botao.title = 'Ver a ilha inteira';
-      botao.setAttribute('aria-label', 'Ver a ilha inteira');
+      botao.title = 'Ver todos os pontos de São Luís';
+      botao.setAttribute('aria-label', 'Ver todos os pontos de São Luís');
       botao.innerHTML =
         '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
       L.DomEvent.disableClickPropagation(botao);

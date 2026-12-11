@@ -66,7 +66,8 @@
 }
 .ponto__botao {
   display: grid;
-  grid-template-columns: 1.375rem 1fr;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
   gap: var(--e-3);
   width: 100%;
   padding: var(--e-3);
@@ -191,18 +192,68 @@
   border-radius: 50%;
 }
 .marcador {
+  display: grid;
+  place-items: center;
   background: none;
   border: 0;
 }
-.marcador svg {
-  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
-  transition: transform 0.2s ease;
+.marcador__foto {
+  position: absolute;
+  inset: 0;
+  padding: 3px;
+  background: #fff8e8;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--cor-categoria), 0 4px 9px #102d4980;
+  transform-origin: bottom center;
+  transition: transform .18s ease;
 }
-.marcador:hover svg {
-  transform: translateY(-3px);
+.marcador__foto::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--cor-categoria);
 }
-.marcador--mercado {
+.mapa .leaflet-marker-icon .marcador__foto img {
+  width: 100% !important;
+  height: 100% !important;
+}
+.mapa .detalhes--vazio, .explorar__palco .detalhes--vazio {
+  display: none;
+}
+.mapa .marcador__foto img, .ponto__postal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+  filter: saturate(1.16) contrast(1.06) sepia(.12);
+}
+.ponto__postal {
+  height: 4.5rem;
+  border: 3px solid #fff8e8;
+  box-shadow: 0 0 0 1px var(--cor-categoria);
+}
+.mapa--longe .marcador--normal .marcador__foto { transform: scale(.55); }
+.mapa--medio .marcador--normal .marcador__foto { transform: scale(.74); }
+.mapa .marcador:is(:hover,:focus-visible,.marcador--destacado) .marcador__foto {
+  transform: scale(1.12);
+}
+.marcador--mercado .marcador__foto {
+  box-shadow: 0 0 0 3px #bed54a, 0 0 0 6px #144670, 0 5px 12px #102d4999;
+}
+.postal {
   position: relative;
+  padding: 5px;
+  border: 1px solid #174766;
+  border-radius: 10px;
+  background: #fff6e0;
+  box-shadow: inset 0 0 0 2px #fff6e0, inset 0 0 0 3px #488875;
+}
+.postal img {
+  filter: saturate(1.14) contrast(1.06) sepia(.12);
 }
 .marcador__pulso {
   position: absolute;
@@ -522,8 +573,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  height: auto;
   object-fit: cover;
-  border-radius: var(--raio-md) var(--raio-md) 0 0;
+  border-radius: 5px;
 }
 .detalhes__foto figcaption {
   padding: var(--e-1) var(--e-5) 0;
@@ -1164,8 +1216,8 @@
     scroll-margin-top: var(--altura-cabecalho, 4.5rem);
   }
   .mapa {
-    height: calc(100svh - var(--altura-cabecalho, 4.5rem) - var(--altura-nav-inferior, 0px));
-    min-height: 22.5rem;
+    height: calc(100svh - var(--altura-cabecalho, 4.5rem) - var(--altura-nav-inferior, 0px) - 3.75rem);
+    min-height: 13rem;
     border-radius: 0;
     border-inline: 0;
   }
@@ -1293,38 +1345,40 @@
     animation: none;
   }
 }
-.mapa__ver-lista {
+.mapa__acoes {
   display: none;
 }
 @media (max-width: 980px) {
-  .explorar__palco {
-    position: relative;
+  .mapa__acoes {
+    display: flex;
+    padding: 0.375rem var(--e-4);
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  #guia-pontos {
+    scroll-margin-top: calc(var(--altura-cabecalho, 4.5rem) + 0.75rem);
   }
   .mapa__ver-lista {
-    position: absolute;
-    left: 50%;
-    bottom: 2.125rem;
-    z-index: 1000;
-    transform: translateX(-50%);
     display: inline-flex;
+    justify-content: center;
+    width: 100%;
     align-items: center;
     gap: 0.5rem;
     min-height: 3rem;
     padding: 0 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--raio-md);
     background: var(--cor-primaria);
     color: var(--cor-primaria-texto);
     font-weight: 700;
     text-decoration: none;
-    white-space: nowrap;
-    box-shadow: 0 4px 1rem rgb(4 20 36 / 0.3);
+    text-align: center;
   }
   .mapa__ver-lista:focus-visible {
     outline: 3px solid #ffbf00;
     outline-offset: 3px;
   }
-  .explorar__palco:has(.detalhes:not(.detalhes--vazio)) .mapa__ver-lista {
-    display: none;
+  .explorar__palco:has(.detalhes:not(.detalhes--vazio)) .mapa__acoes {
+    visibility: hidden;
   }
 }
 
@@ -1332,8 +1386,7 @@
   :root[data-letras='grandes'] .explorar__palco .detalhes:not(.detalhes--vazio) {
     max-height: 70dvh;
   }
-  :root[data-letras='grandes'] .meio__tempo,
-  :root[data-letras='grandes'] .mapa__ver-lista {
+  :root[data-letras='grandes'] .meio__tempo {
     font-size: min(var(--texto-xs), 3.6vw);
   }
 }

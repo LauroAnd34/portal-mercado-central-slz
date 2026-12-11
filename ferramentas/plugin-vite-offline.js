@@ -27,9 +27,11 @@ export function modoOffline({ pastaPublica, modelo }) {
           (nome) =>
             !nome.endsWith('.map') &&
             !nome.endsWith('.woff') &&
-            !/three\.module|modelos-do-mercado|OrbitControls|GLTFLoader/.test(nome), // 3D: só baixa se a pessoa abrir
+            !/three\.module|modelos-do-mercado|cena-do-tour|OrbitControls|GLTFLoader/.test(nome), // 3D: só baixa se a pessoa abrir
         ), // navegadores atuais usam .woff2
-        ...listarPublicos(pastaPublica).filter((nome) => nome !== 'sw.js'),
+        ...listarPublicos(pastaPublica)
+          .map((nome) => nome.split('\\').join('/'))
+          .filter((nome) => nome !== 'sw.js' && !nome.startsWith('tour/')),
       ].map((nome) => (nome.startsWith('./') ? nome : `./${nome.split('\\').join('/')}`));
       const versao = createHash('sha1').update(arquivos.join('|')).digest('hex').slice(0, 10);
       const codigo = readFileSync(modelo, 'utf8')
