@@ -10,6 +10,8 @@ import {
   retomarFala,
   vozDisponivel,
   aguardarVozes,
+  listarVozesEmPortugues,
+  qualidadeDaVoz,
 } from '../../nucleo/voz.js';
 import { anunciar } from '../../nucleo/anunciador.js';
 import { ler, gravar } from '../../nucleo/armazenamento.js';
@@ -36,13 +38,36 @@ export function criarLeituraEmVozAlta({ leitor, obterContainerTexto, aoTerminarC
   }
 
   seletorVelocidade.value = String(ler('voz-velocidade', 1));
-  aguardarVozes().then((vozes) => {
-    if (vozes.length < 2) return;
+  // As vozes chegam aos poucos (no Edge, as vozes online vêm depois):
+  // a lista é refeita sempre que o navegador avisar que mudou.
+  const montarVozes = (vozes) => {
+    if (!vozes.length) return;
+    const escolhida = seletorVoz.value || ler('voz-nome', '');
     seletorVoz.innerHTML = '';
-    vozes.forEach((voz) => seletorVoz.add(new Option(`${voz.name} (${voz.lang})`, voz.name)));
-    seletorVoz.value = ler('voz-nome', vozes[0].name);
+    const grupos = { 'Português do Brasil': [], 'Português de Portugal': [] };
+    vozes.forEach((voz) =>
+      grupos[/br/i.test(voz.lang) ? 'Português do Brasil' : 'Português de Portugal'].push(voz),
+    );
+    for (const [rotuloGrupo, lista] of Object.entries(grupos)) {
+      if (!lista.length) continue;
+      const grupo = document.createElement('optgroup');
+      grupo.label = rotuloGrupo;
+      lista.forEach((voz) => {
+        const nome = voz.name
+          .replace(/^Microsoft\s+/i, '')
+          .replace(/\s*-\s*Portuguese.*$/i, '')
+          .replace(/\s*\(.*?\)\s*/g, ' ')
+          .trim();
+        const natural = qualidadeDaVoz(voz) === 2 ? ' · natural' : '';
+        grupo.append(new Option(`${nome}${natural}`, voz.name));
+      });
+      seletorVoz.append(grupo);
+    }
+    seletorVoz.value = vozes.some((v) => v.name === escolhida) ? escolhida : vozes[0].name;
     controle.querySelector('[data-campo-vozes]').hidden = false;
-  });
+  };
+  aguardarVozes().then(montarVozes);
+  speechSynthesis.addEventListener('voiceschanged', () => montarVozes(listarVozesEmPortugues()));
 
   const coletarTrechos = () =>
     [...obterContainerTexto().querySelectorAll(SELETOR_TRECHOS)].filter((el) =>

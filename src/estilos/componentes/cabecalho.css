@@ -376,12 +376,35 @@ kbd {
   border-color: #ff5252;
   color: #ff5252;
 }
+/* Celular: um menu só. As páginas ficam na barra de baixo; no topo fica
+   apenas o globo de idioma (sem o botão "Menu"). */
 @media (max-width: 860px) {
-  /* no menu do celular a lista abre no lugar, sem flutuar */
-  .idioma__lista {
+  .menu-botao {
+    display: none !important;
+  }
+  .menu,
+  .menu.esta-aberto {
     position: static;
-    margin-top: var(--e-2);
+    display: block;
+    margin-left: auto;
+    background: none;
+    border: 0;
     box-shadow: none;
+  }
+  .menu__lista {
+    flex-direction: row;
+    padding: 0;
+  }
+  .menu__lista > li:not(.idioma) {
+    display: none;
+  }
+  .idioma__botao.menu__link {
+    width: auto;
+  }
+  .idioma__lista {
+    position: absolute;
+    right: 0;
+    left: auto;
   }
 }
 
@@ -389,7 +412,7 @@ kbd {
 .nav-inferior {
   display: none;
 }
-@media (max-width: 980px) {
+@media (max-width: 860px) {
   :root {
     --altura-nav-inferior: calc(3.75rem + env(safe-area-inset-bottom));
   }

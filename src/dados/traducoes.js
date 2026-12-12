@@ -223,7 +223,10 @@ export const TEXTOS = {
     '3D reconstruction based on a survey of the building and photos from 2023.',
     'Reconstrucción en 3D basada en un levantamiento del edificio y en fotos de 2023.',
   ],
-  'Cena interativa do Mercado Central': ['Interactive Central Market scene', 'Escena interactiva del Mercado Central'],
+  'Cena interativa do Mercado Central': [
+    'Interactive Central Market scene',
+    'Escena interactiva del Mercado Central',
+  ],
   'Carregando o prédio…': ['Loading the building…', 'Cargando el edificio…'],
   'Carregamento do tour': ['Tour loading progress', 'Progreso de carga del recorrido'],
   'Entrada do Mercado': ['Market entrance', 'Entrada del Mercado'],
@@ -244,10 +247,11 @@ export const TEXTOS = {
   Avançar: ['Next', 'Siguiente'],
   'Como explorar': ['How to explore', 'Cómo explorar'],
   Correr: ['Run', 'Correr'],
-  'Escolha uma parada ou use Voltar e Avançar. Arraste a cena para olhar ao redor. No computador, selecione a cena, use WASD ou as setas para andar e segure Shift para correr. Na tela de toque, use o joystick à esquerda e toque em Correr para alternar a velocidade. Nas vistas elevadas, arraste para girar.': [
-    'Choose a stop or use Back and Next. Drag the scene to look around. On a computer, focus the scene, use WASD or the arrow keys to walk, and hold Shift to run. On a touchscreen, use the left joystick and tap Run to change speed. Drag to rotate elevated views.',
-    'Elige una parada o usa Atrás y Siguiente. Arrastra la escena para mirar alrededor. En una computadora, enfoca la escena, usa WASD o las flechas para caminar y mantén Shift para correr. En una pantalla táctil, usa el joystick de la izquierda y toca Correr para cambiar la velocidad. Arrastra para girar las vistas elevadas.',
-  ],
+  'Escolha uma parada ou use Voltar e Avançar. Arraste a cena para olhar ao redor. No computador, selecione a cena, use WASD ou as setas para andar e segure Shift para correr. Na tela de toque, use o joystick à esquerda e toque em Correr para alternar a velocidade. Nas vistas elevadas, arraste para girar.':
+    [
+      'Choose a stop or use Back and Next. Drag the scene to look around. On a computer, focus the scene, use WASD or the arrow keys to walk, and hold Shift to run. On a touchscreen, use the left joystick and tap Run to change speed. Drag to rotate elevated views.',
+      'Elige una parada o usa Atrás y Siguiente. Arrastra la escena para mirar alrededor. En una computadora, enfoca la escena, usa WASD o las flechas para caminar y mantén Shift para correr. En una pantalla táctil, usa el joystick de la izquierda y toca Correr para cambiar la velocidad. Arrastra para girar las vistas elevadas.',
+    ],
   'Créditos do tour': ['Tour credits', 'Créditos del recorrido'],
   'Não foi possível abrir a cena. Recarregue a página para tentar novamente.': [
     'The scene could not open. Reload the page to try again.',

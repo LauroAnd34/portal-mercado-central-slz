@@ -28,6 +28,24 @@ export const GLOSSARIO = Object.freeze({
     'Proteção legal de um bem histórico: ele não pode ser destruído nem descaracterizado.',
   'patrimônio imaterial':
     'Saberes, festas, modos de fazer e tradições que fazem parte da cultura de um povo.',
+  açougue:
+    'Lugar onde se vende carne. A Praça do Açougue era onde a carne era vendida na cidade antiga.',
+  aformoseamento: 'Ação de deixar a cidade mais bonita, com praças, calçadas e fachadas cuidadas.',
+  salubridade: 'Condição de um lugar que faz bem à saúde: limpo, arejado e com água boa.',
+  insalubre: 'Que faz mal à saúde, por ser sujo, úmido ou sem ventilação.',
+  talho: 'Banca ou loja onde a carne é cortada e vendida.',
+  chafariz: 'Fonte pública de onde a população pegava água.',
+  'contos de réis':
+    'Antiga moeda do Brasil. Um conto de réis valia mil mil-réis, uma quantia alta.',
+  entreposto: 'Lugar onde mercadorias chegam, são guardadas e depois vendidas para a cidade.',
+  interventor: 'Pessoa nomeada pelo presidente da República para governar um estado, sem eleição.',
+  higienista: 'Que segue as ideias de higiene e saúde pública do começo do século XX.',
+  alcunha: 'Apelido: nome pelo qual alguém ou um lugar fica conhecido.',
+  girândola: 'Conjunto de foguetes soltos ao mesmo tempo, em festa.',
+  hortifrúti: 'Setor de verduras, legumes e frutas.',
+  setorização:
+    'Organização do mercado em setores: um lugar para peixe, outro para frutas, e assim por diante.',
+  feirante: 'Pessoa que vende numa feira ou mercado.',
   ludovicense: 'Quem nasceu em São Luís.',
   garrafada: 'Mistura de ervas e raízes preparada pela medicina popular.',
 });

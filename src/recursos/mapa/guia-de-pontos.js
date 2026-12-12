@@ -114,7 +114,7 @@ export function renderizarDetalhes(ponto, mercado, foto = null, deMim = null, co
       </button>`;
   const meios = MEIOS.map(
     (m) => `<button type="button" class="meio" data-meio="${m.id}" aria-pressed="${m.id === meio}">
-        ${m.icone}<span class="meio__nome">${m.nome}</span><span class="meio__tempo" data-tempo-meio="${m.id}">${tempos[m.id] ? formatarDuracao(tempos[m.id]) : m.servico ? '…' : 'linhas'}</span>
+        ${m.icone}<span class="meio__nome">${m.nome}</span><span class="meio__tempo" data-tempo-meio="${m.id}">${tempos[m.id] ? formatarDuracao(tempos[m.id]) : m.servico ? '…' : 'app'}</span>
       </button>`,
   ).join('');
   const meioAtual = MEIOS.find((m) => m.id === meio) ?? MEIOS[0];
@@ -163,11 +163,57 @@ export function renderizarRota(rota, meio, { deMim = false } = {}) {
     ${aviso}${passos}`;
 }
 
+/**
+ * Mini mapa do roteiro: um desenho simples com a saída (o Mercado) e as
+ * paradas numeradas, na mesma posição relativa que têm no mapa.
+ */
+export function desenharMiniRoteiro(origem, paradas, cor) {
+  const todos = [origem, ...paradas.map((p) => p.coordenadas)];
+  const lats = todos.map((c) => c[0]);
+  const lngs = todos.map((c) => c[1]);
+  const [minLat, maxLat, minLng, maxLng] = [
+    Math.min(...lats),
+    Math.max(...lats),
+    Math.min(...lngs),
+    Math.max(...lngs),
+  ];
+  const L = 280;
+  const A = 120;
+  const m = 14;
+  const escala = Math.min(
+    (L - 2 * m) / (maxLng - minLng || 1e-6),
+    (A - 2 * m) / (maxLat - minLat || 1e-6),
+  );
+  const dx = (L - (maxLng - minLng) * escala) / 2;
+  const dy = (A - (maxLat - minLat) * escala) / 2;
+  const xy = ([lat, lng]) => [
+    +(dx + (lng - minLng) * escala).toFixed(1),
+    +(A - dy - (lat - minLat) * escala).toFixed(1),
+  ];
+  const pts = todos.map(xy);
+  const linha = pts.map((p) => p.join(',')).join(' ');
+  const [ox, oy] = pts[0];
+  return `<svg class="roteiro__mini" viewBox="0 0 ${L} ${A}" aria-hidden="true" focusable="false">
+    <rect width="${L}" height="${A}" rx="10" class="roteiro__mini-fundo"/>
+    <polyline points="${linha}" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${linha}" fill="none" stroke="${cor}" stroke-width="3" stroke-dasharray="1 6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${ox}" cy="${oy}" r="5" fill="#fff" stroke="#144670" stroke-width="2.5"/>
+    ${pts
+      .slice(1)
+      .map(
+        ([x, y], i) =>
+          `<g><circle cx="${x}" cy="${y}" r="7" fill="${cor}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${i + 1}</text></g>`,
+      )
+      .join('')}
+  </svg>`;
+}
+
 /** Cartão de um roteiro pronto. */
-export function renderizarCartaoRoteiro(roteiro, paradas, distanciaKm) {
+export function renderizarCartaoRoteiro(roteiro, paradas, distanciaKm, origem) {
   const modo = roteiro.modo === 'a-pe' ? 'A pé' : 'De carro ou ônibus';
   return `
     <li class="roteiro" style="--cor-roteiro:${roteiro.cor}">
+      ${origem ? desenharMiniRoteiro(origem, paradas, roteiro.cor) : ''}
       <h3 class="roteiro__nome">${escaparHtml(roteiro.nome)}</h3>
       <p class="roteiro__meta">${modo} · ${paradas.length} paradas · cerca de ${formatarDistancia(distanciaKm)}</p>
       <p>${escaparHtml(roteiro.descricao)}</p>
@@ -225,22 +271,25 @@ export function renderizarDetalhesRoteiro(roteiro, paradas, rota) {
 /** Painel do ônibus: parada do Mercado, linhas e terminal (sem tempo, que depende da linha). */
 export function renderizarOnibus(onibus, linkTransporte) {
   return `
-    <p class="detalhes__resumo-rota"><strong>Ônibus:</strong> paradas perto do Mercado. O tempo depende da linha e do trânsito.</p>
-    <dl class="onibus">
-      <div><dt>Parada ${escaparHtml(onibus.parada.nome)}</dt><dd>${escaparHtml(onibus.parada.endereco)}. Linhas: <strong>${onibus.parada.linhas.join(', ')}</strong></dd></div>
-      <div><dt>${escaparHtml(onibus.terminal.nome)}</dt><dd>${escaparHtml(onibus.terminal.endereco)}. ${escaparHtml(onibus.terminal.texto)}</dd></div>
-    </dl>
-    <a class="botao botao--secundario botao--pequeno onibus__app" data-abrir-meu-onibus href="${onibus.app.android}" target="_blank" rel="noopener">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11M5 13h14M7 17v2h2v-2m6 0v2h2v-2M8 9h8M7.5 15h.1m8.4-.1h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Ver a chegada no ${escaparHtml(onibus.app.nome)}<span class="somente-leitor"> (abre o aplicativo ou a loja)</span>
-    </a>
-    <p class="onibus__fonte">Linhas segundo o <a href="${onibus.fonte.url}" target="_blank" rel="noopener">${onibus.fonte.nome}<span class="somente-leitor"> (abre em nova aba)</span></a>; podem mudar. <a href="${linkTransporte}" target="_blank" rel="noopener">Ver horários e trajeto no Google Maps<span class="somente-leitor"> (abre em nova aba)</span></a></p>`;
+    <div class="onibus">
+      <p class="detalhes__resumo-rota"><strong>De ônibus</strong></p>
+      <p>Os ônibus de São Luís servem para circular pelos bairros da ilha e quase nunca vão direto
+        de um ponto turístico a outro. Para saber qual linha pegar e quando ela passa, use o
+        aplicativo oficial da cidade, o <strong>${escaparHtml(onibus.app.nome)}</strong>.</p>
+      <a class="botao botao--secundario botao--pequeno onibus__app" data-abrir-meu-onibus href="${onibus.app.android}" target="_blank" rel="noopener">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11M5 13h14M7 17v2h2v-2m6 0v2h2v-2M8 9h8M7.5 15h.1m8.4-.1h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Abrir o ${escaparHtml(onibus.app.nome)}<span class="somente-leitor"> (abre o aplicativo ou a loja)</span>
+      </a>
+      <p class="onibus__fonte">Também dá para ver o trajeto de ônibus no <a href="${linkTransporte}" target="_blank" rel="noopener">Google Maps<span class="somente-leitor"> (abre em nova aba)</span></a>.</p>
+    </div>`;
 }
 
 export function renderizarFoto(foto) {
   if (!foto) return '';
   const credito = escaparHtml(foto.autor);
-  const fonte = foto.fonte ? `<a href="${foto.fonte}" target="_blank" rel="noopener">${credito}</a>` : credito;
+  const fonte = foto.fonte
+    ? `<a href="${foto.fonte}" target="_blank" rel="noopener">${credito}</a>`
+    : credito;
   const licenca = escaparHtml(foto.licenca);
   return `<figure class="detalhes__foto">
     <div class="postal"><img src="${foto.url}" alt="${escaparHtml(foto.lugar)}"></div>

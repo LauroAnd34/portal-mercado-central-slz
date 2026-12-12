@@ -5,13 +5,26 @@
 
 export const vozDisponivel = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-/** Lista vozes em português, com pt-BR primeiro. */
+/** Nota de qualidade: vozes neurais/online soam bem mais naturais. */
+export function qualidadeDaVoz(voz) {
+  const nome = voz.name.toLowerCase();
+  if (/natural|neural|online|premium|enhanced|aprimorad|melhorad/.test(nome)) return 2;
+  if (/google/.test(nome)) return 1;
+  return 0;
+}
+
+/** Lista vozes em português: pt-BR primeiro, depois pt-PT; as mais naturais antes. */
 export function listarVozesEmPortugues() {
   if (!vozDisponivel()) return [];
   return speechSynthesis
     .getVoices()
-    .filter((v) => v.lang?.toLowerCase().startsWith('pt'))
-    .sort((a, b) => Number(b.lang === 'pt-BR') - Number(a.lang === 'pt-BR'));
+    .filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('pt'))
+    .sort(
+      (a, b) =>
+        Number(/br/i.test(b.lang)) - Number(/br/i.test(a.lang)) ||
+        qualidadeDaVoz(b) - qualidadeDaVoz(a) ||
+        a.name.localeCompare(b.name),
+    );
 }
 
 /** As vozes carregam de forma assíncrona em alguns navegadores. */

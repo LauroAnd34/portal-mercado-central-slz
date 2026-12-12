@@ -1,0 +1,110 @@
+<dialog class="visualizador" data-visualizador aria-labelledby="visualizador-titulo">
+  <div
+    class="visualizador__area"
+    data-area-zoom
+    tabindex="0"
+    role="group"
+    aria-label="Foto ampliada. Use + e − para aproximar, setas para mover ou trocar de foto e 0 para voltar."
+  >
+    <img data-visualizador-foto alt="" draggable="false" />
+  </div>
+
+  <div class="visualizador__topo">
+    <button type="button" class="botao-3d" data-fechar-visualizador aria-label="Fechar foto">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+        <path
+          d="M6 6l12 12M18 6 6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <h2 id="visualizador-titulo" class="visualizador__titulo" data-visualizador-titulo></h2>
+    <span class="visualizador__contador" data-visualizador-contador></span>
+  </div>
+
+  <button
+    type="button"
+    class="botao-3d visualizador__seta visualizador__seta--anterior"
+    data-foto-anterior
+    aria-label="Foto anterior"
+  >
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+      <path
+        d="M15 5l-7 7 7 7"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="botao-3d visualizador__seta visualizador__seta--proxima"
+    data-foto-proxima
+    aria-label="Próxima foto"
+  >
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+      <path
+        d="M9 5l7 7-7 7"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  <div class="visualizador__baixo">
+    <div class="visualizador__zoom" role="group" aria-label="Zoom da foto">
+      <button type="button" class="botao-3d" data-zoom-foto="menos" aria-label="Afastar">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+          <path
+            d="M5 12h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" class="botao-3d" data-zoom-foto="mais" aria-label="Aproximar">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+          <path
+            d="M12 5v14M5 12h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="botao-3d"
+        data-zoom-foto="normal"
+        aria-label="Voltar ao tamanho normal"
+      >
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+          <path
+            d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+    <p class="visualizador__credito" data-visualizador-credito></p>
+  </div>
+</dialog>

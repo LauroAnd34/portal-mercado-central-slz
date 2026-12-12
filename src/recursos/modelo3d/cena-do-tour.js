@@ -834,21 +834,27 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
     if (d.piles[name]) {
       const a = d.piles[name];
       for (let i = 0; i < a.length; i += 3) {
-        const p = toThree(new THREE.Matrix4().setPosition(a[i] / 100, a[i + 1] / 100, a[i + 2] / 100));
+        const p = toThree(
+          new THREE.Matrix4().setPosition(a[i] / 100, a[i + 1] / 100, a[i + 2] / 100),
+        );
         menor = Math.min(menor, camera.position.distanceToSquared(p));
       }
     }
     if (d.inst[name]) {
       for (const r of d.inst[name]) {
         const p = toThree(new THREE.Matrix4().set(...r));
-        menor = Math.min(menor, camera.position.distanceToSquared(new THREE.Vector3().setFromMatrixPosition(p)));
+        menor = Math.min(
+          menor,
+          camera.position.distanceToSquared(new THREE.Vector3().setFromMatrixPosition(p)),
+        );
       }
     }
     return menor;
   };
   async function loadAssets(d) {
-    const names = [...new Set([...Object.keys(d.piles), ...Object.keys(d.inst)])]
-      .sort((a, b) => pontoMaisPerto(a, d) - pontoMaisPerto(b, d));
+    const names = [...new Set([...Object.keys(d.piles), ...Object.keys(d.inst)])].sort(
+      (a, b) => pontoMaisPerto(a, d) - pontoMaisPerto(b, d),
+    );
     if (!proxiesProntos) {
       buildPiles(d);
       proxiesProntos = true;
@@ -1051,12 +1057,18 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
     return botao;
   });
   let indiceAtual = 0;
-  const paradasVisitadas = new Set([0]);
-  function marcarParadaVisitada(indice) {
-    if (paradasVisitadas.has(indice)) return;
-    paradasVisitadas.add(indice);
-    botoes[indice].dataset.visitada = 'sim';
-    botoes[indice].setAttribute('aria-label', `${STOPS[indice][1]}, visitada`);
+  /* A lista mostra só ONDE a pessoa está agora: ao andar pelo prédio, o
+     destaque passa para a parada mais próxima (sem marcar as já visitadas). */
+  function marcarParadaAtual(indice) {
+    if (indice === indiceAtual && botoes[indice].hasAttribute('aria-current')) return;
+    botoes[indiceAtual]?.removeAttribute('aria-current');
+    indiceAtual = indice;
+    botoes[indice].setAttribute('aria-current', 'step');
+    seletor.selectedIndex = indice;
+    $('prev').disabled = indice === 0;
+    $('next').disabled = indice === STOPS.length - 1;
+    $('stopName').textContent = STOPS[indice][1];
+    $('stopCount').textContent = `${indice + 1} / ${STOPS.length}`;
   }
   function atualizarParadaMaisPerto() {
     if (mode !== 'walk' || !DATA) return;
@@ -1071,18 +1083,13 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
         melhor = indice;
       }
     });
-    if (melhor >= 0) marcarParadaVisitada(melhor);
-  }
-  function atualizarMarcacaoDasParadas() {
-    botoes.forEach((botao, indice) => {
-      if (paradasVisitadas.has(indice)) botao.dataset.visitada = 'sim';
-    });
+    if (melhor >= 0) marcarParadaAtual(melhor);
   }
   function irParaParada(indice) {
     limparMovimento();
     corridaNoToque = false;
     correr.setAttribute('aria-pressed', 'false');
-    const [nome, rotulo] = STOPS[indice];
+    const [nome] = STOPS[indice];
     const c = camData(nome);
     const p = B(...c.p);
     const d = B(...c.d).normalize();
@@ -1102,15 +1109,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
     }
     palco.dataset.modo = mode;
     botoes[indiceAtual].removeAttribute('aria-current');
-    indiceAtual = indice;
-    paradasVisitadas.add(indice);
-    atualizarMarcacaoDasParadas();
-    botoes[indice].setAttribute('aria-current', 'step');
-    seletor.selectedIndex = indice;
-    $('prev').disabled = indice === 0;
-    $('next').disabled = indice === STOPS.length - 1;
-    $('stopName').textContent = rotulo;
-    $('stopCount').textContent = `${indice + 1} / ${STOPS.length}`;
+    marcarParadaAtual(indice);
     lastNear.set(1e9, 0, 0);
     invalidar();
   }

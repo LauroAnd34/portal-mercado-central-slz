@@ -58,7 +58,7 @@
 .tour__palco {
   position: relative;
   isolation: isolate;
-  height: clamp(20rem, 52vh, 43rem);
+  height: clamp(24rem, 72vh, 52rem);
   border-start-start-radius: calc(var(--raio-lg) - 1px);
   background: var(--marca-marinho-900);
   overflow: clip;
@@ -131,18 +131,22 @@
   touch-action: none;
 }
 
+/* joystick azul e translúcido: dá para ver a cena por trás */
 .tour__joystick {
   width: clamp(4.5rem, 19vw, 6rem);
   aspect-ratio: 1;
-  background: color-mix(in srgb, var(--cor-primaria) 86%, transparent);
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(26 95 180 / 0.28);
+  box-shadow: none;
+  backdrop-filter: blur(2px);
 }
 
 .tour__joystick span {
   width: 38%;
   aspect-ratio: 1;
-  border: 2px solid var(--cor-primaria-texto);
+  border: 2px solid rgb(255 255 255 / 0.7);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--cor-primaria-texto) 85%, var(--cor-primaria));
+  background: rgb(26 95 180 / 0.55);
 }
 
 .tour__correr {
@@ -169,12 +173,6 @@
 
   .tour__palco[data-pronto='sim'][data-modo='walk'] .tour__toque {
     display: flex;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 32rem) {
-  .tour__palco {
-    height: clamp(11rem, 64svh, 22rem);
   }
 }
 
@@ -274,25 +272,19 @@
   background: var(--cor-fundo-suave);
 }
 
+/* parada onde a pessoa está agora: barra azul forte à esquerda e fundo azul claro */
 .tour__lista button[aria-current='step'] {
-  border-color: var(--cor-borda);
-  border-inline-start: 4px solid var(--cor-primaria);
-  background: var(--cor-fundo-destaque);
+  border-color: transparent;
+  border-inline-start: 5px solid #1a5fb4;
+  border-radius: 0 var(--raio-md) var(--raio-md) 0;
+  background: color-mix(in srgb, #1a5fb4 13%, var(--cor-superficie));
   color: var(--cor-titulo);
   font-weight: 800;
 }
-.tour__lista button[data-visitada='sim']::after {
-  content: '✓';
-  float: right;
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: var(--faixa-1);
-  color: var(--marca-marinho-900);
-  font-size: 0.8rem;
-  font-weight: 900;
+:root[data-contraste='alto'] .tour__lista button[aria-current='step'] {
+  border-inline-start-color: #ff5252;
+  background: #000;
+  color: #fff;
 }
 .tour__palco[data-modo='fly'] canvas {
   cursor: grab;
@@ -355,5 +347,150 @@
     border-radius: var(--raio-md);
     color: var(--cor-texto);
     background: var(--cor-superficie);
+  }
+}
+
+/* ---------- Tela cheia (computador e celular) ----------
+   Fullscreen do navegador quando existe; no iPhone, a mesma aparência com
+   position: fixed. As paradas continuam ao lado, discretas e translúcidas. */
+.tour__tela-cheia {
+  position: absolute;
+  top: var(--e-3);
+  right: var(--e-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: #0b2a45;
+  box-shadow: 0 2px 0.625rem rgb(4 20 36 / 0.3);
+  cursor: pointer;
+}
+.tour__tela-cheia:focus-visible {
+  outline: 3px solid #ffbf00;
+  outline-offset: 2px;
+}
+.tour__icone-fechar,
+.tour--tela-cheia .tour__icone-abrir {
+  display: none;
+}
+.tour--tela-cheia .tour__icone-fechar {
+  display: inline;
+}
+.tour--tela-cheia .tour__conteudo {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+.tour--tela-cheia .tour__visual,
+.tour--tela-cheia .tour__palco {
+  height: 100%;
+}
+.tour--tela-cheia .tour__palco {
+  height: 100dvh;
+  border-radius: 0;
+}
+.tour--tela-cheia .tour__barra,
+.tour--tela-cheia .tour__salto {
+  display: none;
+}
+.tour--tela-cheia .tour__roteiro {
+  position: absolute;
+  top: var(--e-3);
+  left: var(--e-3);
+  z-index: 2;
+  display: block;
+  contain: none;
+  width: min(15rem, 40vw);
+  max-height: calc(100dvh - 2 * var(--e-3));
+  padding: var(--e-2);
+  border: 0;
+  border-radius: var(--raio-md);
+  background: rgb(11 42 69 / 0.55);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+.tour--tela-cheia .tour__roteiro:is(:hover, :focus-within) {
+  opacity: 1;
+}
+.tour--tela-cheia .tour__roteiro h2 {
+  margin: 0 0 var(--e-1);
+  padding-inline: var(--e-2);
+  color: #fff;
+  font-size: var(--texto-sm);
+}
+.tour--tela-cheia .tour__lista {
+  padding: 0;
+}
+.tour--tela-cheia .tour__lista button {
+  min-height: 2.25rem;
+  color: #fff;
+  font-size: 0.8rem;
+}
+.tour--tela-cheia .tour__lista button:enabled:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.tour--tela-cheia .tour__lista button[aria-current='step'] {
+  border-inline-start-color: #6cb4ff;
+  background: rgb(108 180 255 / 0.25);
+  color: #fff;
+}
+@media (max-width: 50rem) {
+  .tour--tela-cheia .tour__roteiro {
+    width: min(11rem, 42vw);
+    max-height: 45dvh;
+  }
+}
+body.tour-em-tela-cheia {
+  overflow: hidden;
+}
+
+/* ---------- Celular deitado: a cena ocupa a tela ----------
+   O topo do site e a barra de baixo somem para sobrar espaço. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .pagina-tour .cabecalho,
+  .pagina-tour .nav-inferior,
+  .pagina-tour .faixa-demonstracao,
+  .pagina-tour .tour__cabecalho p {
+    display: none;
+  }
+  .pagina-tour .tour {
+    padding-block: var(--e-2);
+  }
+  .pagina-tour .tour__cabecalho {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    margin-bottom: var(--e-2);
+  }
+  .pagina-tour .tour__cabecalho h1 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .pagina-tour .tour__palco {
+    height: calc(100svh - 4.5rem);
+  }
+  .pagina-tour .tour__conteudo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagina-tour .tour:not(.tour--tela-cheia) .tour__roteiro {
+    display: none;
+  }
+  .pagina-tour {
+    --altura-nav-inferior: 0px;
+    padding-bottom: 0;
+  }
+  /* não deixa o botão de acessibilidade cobrir o "Correr" */
+  .pagina-tour .tour__correr {
+    margin-right: 4.5rem;
   }
 }

@@ -1,5 +1,6 @@
 import { iniciarPaginaComum } from './comum.js';
 import '../estilos/componentes/modulos.css';
+import '../estilos/componentes/visualizador.css';
 import '../estilos/paginas/inicio.css';
 import { LINHA_DO_TEMPO } from '../dados/linha-do-tempo.js';
 import { SETORES, SABORES, PRODUTOS_POR_SETOR } from '../dados/mercado.js';

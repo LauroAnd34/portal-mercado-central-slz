@@ -19,7 +19,9 @@
             Ontem e amanhã
           </a>
           <h1 id="tour-titulo">Tour pelo Mercado antigo</h1>
-          <p>Reconstituição em 3D baseada no levantamento do prédio e em fotos de 2023.</p>
+          <p>
+            Reconstituição em 3D baseada na planta e no levantamento do prédio e em fotos de 2023.
+          </p>
         </header>
 
         <div class="tour__conteudo">
@@ -35,6 +37,34 @@
                 <p data-tour="pt">Carregando o prédio…</p>
                 <progress data-tour="pb" aria-label="Carregamento do tour"></progress>
               </div>
+              <button
+                type="button"
+                class="tour__tela-cheia"
+                data-tour-tela-cheia
+                aria-pressed="false"
+                aria-label="Ver o tour em tela cheia"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+                  <path
+                    class="tour__icone-abrir"
+                    d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    class="tour__icone-fechar"
+                    d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
               <div class="tour__toque">
                 <div class="tour__joystick" data-tour="joy" aria-hidden="true"><span></span></div>
                 <button class="tour__correr" type="button" data-tour="run" aria-pressed="false">

@@ -27,11 +27,18 @@ export function modoOffline({ pastaPublica, modelo }) {
           (nome) =>
             !nome.endsWith('.map') &&
             !nome.endsWith('.woff') &&
-            !/three\.module|modelos-do-mercado|cena-do-tour|OrbitControls|GLTFLoader/.test(nome), // 3D: só baixa se a pessoa abrir
+            !/three\.module|modelos-do-mercado|cena-do-tour|OrbitControls|GLTFLoader/.test(nome) && // 3D: só baixa se a pessoa abrir
+            !/livro-p\d/.test(nome), // fotos do livro: baixam ao ler
         ), // navegadores atuais usam .woff2
         ...listarPublicos(pastaPublica)
           .map((nome) => nome.split('\\').join('/'))
-          .filter((nome) => nome !== 'sw.js' && !nome.startsWith('tour/')),
+          .filter(
+            (nome) =>
+              nome !== 'sw.js' &&
+              !nome.startsWith('tour/') &&
+              !nome.startsWith('livro/paginas/') &&
+              !/\.(pdf|epub)$/.test(nome), // arquivos grandes: baixam quando pedidos
+          ),
       ].map((nome) => (nome.startsWith('./') ? nome : `./${nome.split('\\').join('/')}`));
       const versao = createHash('sha1').update(arquivos.join('|')).digest('hex').slice(0, 10);
       const codigo = readFileSync(modelo, 'utf8')

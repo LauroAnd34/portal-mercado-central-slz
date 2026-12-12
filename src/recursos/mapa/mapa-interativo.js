@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
 import { miniatura } from '../../dados/fotos-mapa.js';
+import { MEIOS, minutosPorDistancia } from './meios-de-transporte.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
 const caminhoAte = (mercado, ponto) =>
@@ -32,7 +33,9 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     minZoom: 10,
     maxZoom: 19,
     zoomControl: false,
-    scrollWheelZoom: false, // evita "prender" a rolagem da página
+    // com o ponteiro em cima do mapa, a roda do mouse aproxima e afasta o mapa
+    scrollWheelZoom: true,
+    wheelPxPerZoomLevel: 90,
     keyboard: true,
     attributionControl: true,
   });
@@ -42,9 +45,26 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     .addTo(mapa);
   L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(mapa);
 
-  // a roda do mouse só dá zoom depois que a pessoa clica no mapa
-  mapa.on('click', () => mapa.scrollWheelZoom.enable());
-  mapa.on('mouseout', () => mapa.scrollWheelZoom.disable());
+  /* Botão direito do mouse também arrasta o mapa (como nos apps de mapa). */
+  let arrasteDireito = null;
+  elemento.addEventListener('contextmenu', (evento) => evento.preventDefault());
+  elemento.addEventListener('mousedown', (evento) => {
+    if (evento.button !== 2) return;
+    arrasteDireito = { x: evento.clientX, y: evento.clientY };
+    elemento.classList.add('mapa--arrastando');
+  });
+  window.addEventListener('mousemove', (evento) => {
+    if (!arrasteDireito) return;
+    mapa.panBy([arrasteDireito.x - evento.clientX, arrasteDireito.y - evento.clientY], {
+      animate: false,
+    });
+    arrasteDireito = { x: evento.clientX, y: evento.clientY };
+  });
+  window.addEventListener('mouseup', (evento) => {
+    if (evento.button !== 2 || !arrasteDireito) return;
+    arrasteDireito = null;
+    elemento.classList.remove('mapa--arrastando');
+  });
 
   /* Pinça no trackpad do computador (chega como Ctrl + roda) e no Safari do Mac
      (gesturechange): aproxima e afasta o mapa sem dar zoom na página inteira. */
@@ -83,13 +103,16 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   fundo.on('tileerror', () => elemento.classList.add('mapa--sem-fundo'));
   fundo.on('tileload', () => elemento.classList.remove('mapa--sem-fundo'));
 
-  /* ---------- Marcadores menores quando o mapa está afastado ---------- */
+  /* ---------- Fotos dos pontos crescem com o zoom ----------
+   * zoom 11 → 55%, 14 → 100%, 18 → 160% (limite, para não cobrir o mapa). */
   const ajustarPeloZoom = () => {
     const z = mapa.getZoom();
-    elemento.classList.toggle('mapa--longe', z < 13);
-    elemento.classList.toggle('mapa--medio', z >= 13 && z < 15);
+    const escala = Math.min(1.6, Math.max(0.55, 1 + (z - 14) * 0.15));
+    elemento.style.setProperty('--escala-marcador', escala.toFixed(2));
+    elemento.classList.toggle('mapa--com-tempos', z >= 14);
   };
   mapa.on('zoomend', ajustarPeloZoom);
+  ajustarPeloZoom();
 
   /** Margens para enquadrar sem esconder nada atrás do painel de detalhes. */
   const margens = () => {
@@ -114,7 +137,10 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
 
   /* ---------- Marcador central ---------- */
   const marcadorMercado = L.marker(mercado.coordenadas, {
-    icon: criarIconeDeCategoria({ cor: '#bed54a' }, { imagem: miniatura(mercado.id), mercado: true }),
+    icon: criarIconeDeCategoria(
+      { cor: '#bed54a' },
+      { imagem: miniatura(mercado.id), mercado: true },
+    ),
     zIndexOffset: 1000,
     keyboard: true,
     title: mercado.nome,
@@ -161,8 +187,96 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         interactive: false,
         className: 'mapa__raio',
       }).addTo(camadaRaios);
+      // como nos mapas de viagem: o tempo saindo do Mercado, no meio da linha
+      const modo = ponto.modoSugerido ?? 'a-pe';
+      const km = modo === 'carro' ? ponto.distanciaCarroKm : ponto.distanciaKm;
+      if (!km) continue;
+      const caminho = caminhoAte(mercado, ponto);
+      const minutos = minutosPorDistancia(modo, km);
+      const texto =
+        minutos < 60 ? `${minutos} min` : `${Math.floor(minutos / 60)} h ${minutos % 60}`;
+      L.tooltip({
+        permanent: true,
+        direction: 'center',
+        className: 'rotulo-raio',
+        interactive: false,
+        opacity: 1,
+      })
+        .setLatLng(caminho[Math.floor(caminho.length * 0.6)])
+        .setContent(
+          `<span style="--cor-categoria:${categoria.cor}">${MEIOS.find((m) => m.id === modo)?.icone ?? ''}${texto}</span>`,
+        )
+        .addTo(camadaRaios);
     }
   };
+
+  /* ---------- Viajante: um bonequinho que percorre a rota ----------
+   * Pessoa a pé, bicicleta, moto ou carro, conforme o meio escolhido.
+   * Com "reduzir movimento", fica parado no meio do caminho. */
+  let animacaoViajante = 0;
+  const pararViajante = () => cancelAnimationFrame(animacaoViajante);
+  const desenharViajante = (coordenadas, meioId, cor) => {
+    pararViajante();
+    const meio = MEIOS.find((m) => m.id === meioId);
+    if (!meio || coordenadas.length < 2) return;
+    const pontos = coordenadas.map((c) => L.latLng(c));
+    const acumulado = [0];
+    for (let i = 1; i < pontos.length; i++)
+      acumulado.push(acumulado[i - 1] + pontos[i - 1].distanceTo(pontos[i]));
+    const total = acumulado.at(-1);
+    if (!total) return;
+    const posicaoEm = (fracao) => {
+      const alvo = fracao * total;
+      const i = acumulado.findIndex((d) => d >= alvo);
+      if (i <= 0) return pontos[0];
+      const t = (alvo - acumulado[i - 1]) / (acumulado[i] - acumulado[i - 1] || 1);
+      return L.latLng(
+        pontos[i - 1].lat + (pontos[i].lat - pontos[i - 1].lat) * t,
+        pontos[i - 1].lng + (pontos[i].lng - pontos[i - 1].lng) * t,
+      );
+    };
+    const viajante = L.marker(pontos[0], {
+      icon: L.divIcon({
+        className: 'viajante',
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        html: `<span class="viajante__bolha" style="--cor-viajante:${cor}">${meio.icone}</span>`,
+      }),
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 900,
+    }).addTo(camadaRota);
+    if (semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      viajante.setLatLng(posicaoEm(0.5));
+      return;
+    }
+    // duração pela distância: 4 s em rotas curtas, até 10 s nas longas
+    const duracao = Math.min(10000, Math.max(4000, total * 1.2));
+    let inicio = 0;
+    const passo = (agora) => {
+      if (!inicio) inicio = agora;
+      const decorrido = (agora - inicio) % (duracao + 1200); // pausa no destino
+      const fracao = Math.min(1, decorrido / duracao);
+      viajante.setLatLng(posicaoEm(fracao));
+      animacaoViajante = requestAnimationFrame(passo);
+    };
+    animacaoViajante = requestAnimationFrame(passo);
+  };
+
+  /* Com um roteiro aberto, os pontos que não fazem parte dele (inclusive o
+   * Mercado) ficam apagadinhos, mas continuam no mapa e clicáveis. */
+  let idsDoRoteiro = null;
+  const apagarForaDoRoteiro = (ids) => {
+    idsDoRoteiro = ids;
+    for (const [id, { marcador }] of marcadores)
+      marcador.getElement()?.classList.toggle('marcador--apagado', Boolean(ids && !ids.has(id)));
+    marcadorMercado.getElement()?.classList.toggle('marcador--apagado', Boolean(ids));
+  };
+  mapa.on('layeradd', (evento) => {
+    if (!idsDoRoteiro || !(evento.layer instanceof L.Marker)) return;
+    const el = evento.layer.getElement?.();
+    if (el?.classList.contains('marcador')) apagarForaDoRoteiro(idsDoRoteiro);
+  });
 
   const api = {
     mapa,
@@ -185,10 +299,12 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         rotularMarcador(anterior.marcador, `${anterior.ponto.nome} (${anterior.categoria.nome})`);
       }
       selecionadoId = id;
+      pararViajante();
       camadaRota.clearLayers();
       if (id) {
         camadaRoteiro.clearLayers();
         emRoteiro = false;
+        apagarForaDoRoteiro(null);
       }
       if (id === mercado.id || !marcadores.has(id)) {
         if (mover && id) api.centralizarNoMercado();
@@ -219,7 +335,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       }
     },
     /** Desenha a rota real (ou aproximada), com rótulo de distância e tempo no meio. */
-    desenharRota(coordenadas, cor, rotulo = '') {
+    desenharRota(coordenadas, cor, rotulo = '', meioId = null) {
+      pararViajante();
       camadaRota.clearLayers();
       L.polyline(coordenadas, {
         color: '#ffffff',
@@ -253,6 +370,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           .setContent(rotulo)
           .addTo(camadaRota);
       }
+      if (meioId) desenharViajante(coordenadas, meioId, cor);
       mapa.flyToBounds(L.latLngBounds(coordenadas), {
         ...margens(),
         maxZoom: 17,
@@ -321,6 +439,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     mostrarRoteiro({ paradas, coordenadas, cor }) {
       api.selecionar(null, { mover: false });
       emRoteiro = true;
+      apagarForaDoRoteiro(new Set(paradas.map((p) => p.id)));
       camadaRaios.clearLayers();
       camadaRoteiro.clearLayers();
       L.polyline(coordenadas, { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(camadaRoteiro);
@@ -344,9 +463,11 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     },
     /** Apaga o caminho desenhado (ex.: enquanto espera a localização da pessoa). */
     limparRota() {
+      pararViajante();
       camadaRota.clearLayers();
     },
     limparRoteiro() {
+      apagarForaDoRoteiro(null);
       camadaRoteiro.clearLayers();
       emRoteiro = false;
       desenharRaios();

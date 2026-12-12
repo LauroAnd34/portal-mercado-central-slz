@@ -4,7 +4,7 @@
 
 .sobre-livro {
   display: grid;
-  grid-template-columns: minmax(13.75rem, 20rem) 1fr;
+  grid-template-columns: minmax(13.75rem, 22rem) 1fr;
   gap: var(--e-8);
   align-items: start;
 }
@@ -14,83 +14,58 @@
     gap: var(--e-6);
   }
   .capa-livro {
-    max-width: 15rem;
+    max-width: 17rem;
     margin-inline: auto;
   }
 }
 
-/* Capa do livro: foto de uma banca do Mercado em cima, título embaixo */
+/* Capa do livro: a capa verdadeira (quadrada). Clicar folheia as páginas. */
 .capa-livro {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
   perspective: 75rem;
 }
-.capa-livro__frente {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-3);
-  aspect-ratio: 2 / 3;
-  padding: var(--e-6) var(--e-5);
-  border-radius: 4px 12px 12px 4px;
-  background-color: var(--marca-marinho-700);
-  background-image:
-    linear-gradient(
-      90deg,
-      rgb(0 0 0 / 0.3) 0 0.625rem,
-      rgb(255 255 255 / 0.1) 0.625rem 0.8125rem,
-      transparent 0.8125rem
-    ),
-    linear-gradient(
-      180deg,
-      rgb(11 42 69 / 0.75) 0,
-      transparent 22%,
-      transparent 46%,
-      var(--marca-marinho-700) 60%
-    ),
-    url('../../imagens/fotos/mercado-central-bancas-frutas-960.webp');
-  background-size:
-    auto,
-    auto,
-    auto 62%;
-  background-position:
-    0 0,
-    0 0,
-    38% 0;
-  background-repeat: no-repeat;
-  color: #fff;
-  box-shadow: var(--sombra-3);
-  transform: rotateY(-12deg);
+.capa-livro__imagem {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px 8px 8px 3px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.1),
+    var(--sombra-3);
+  transform: rotateY(-10deg);
   transition: transform 0.5s ease;
 }
-.capa-livro:hover .capa-livro__frente {
+.capa-livro:hover .capa-livro__imagem,
+.capa-livro:focus-visible .capa-livro__imagem {
   transform: rotateY(0);
 }
-.capa-livro__orgao {
-  font-size: var(--texto-xs);
-  font-weight: 700;
-  letter-spacing: 0.005em;
-  text-transform: none;
-  color: #d6ebf7;
+.capa-livro:focus-visible {
+  outline: 3px solid var(--cor-foco, #ffbf00);
+  outline-offset: 4px;
 }
-.capa-livro__titulo {
-  margin-top: auto;
-  font-family: var(--fonte-ui);
-  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
-  font-weight: 800;
-  line-height: 1.1;
-}
-.capa-livro__subtitulo {
-  color: var(--faixa-3);
-  font-weight: 600;
-}
-.capa-livro__faixa {
-  height: 0.75rem;
-  margin: var(--e-5) calc(var(--e-5) * -1) var(--e-2);
-  background: var(--faixa);
-}
-:root[data-contraste='alto'] .capa-livro__frente {
-  background-color: #000;
+:root[data-contraste='alto'] .capa-livro__imagem {
   border: 3px solid #ff5252;
   transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .capa-livro__imagem {
+    transform: none;
+    transition: none;
+  }
+}
+.aviso-livro {
+  margin-top: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border-left: 4px solid var(--faixa-3);
+  background: var(--cor-superficie);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
 }
 
 .acoes-livro {
@@ -534,20 +509,50 @@ mark {
 .figura-livro {
   margin: 1.5em 0;
 }
-.figura-livro img {
+.figura-livro__ampliar {
+  position: relative;
+  display: block;
   width: 100%;
-  border-radius: var(--raio-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
-.figura-livro__descricao {
+.figura-livro img {
+  display: block;
+  width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: var(--raio-md);
+  background: color-mix(in srgb, var(--leitor-texto, #000) 6%, transparent);
+}
+.figura-livro__lupa {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: #0b2a45;
+  box-shadow: 0 2px 0.5rem rgb(0 0 0 / 0.25);
+}
+.figura-livro__ampliar:focus-visible {
+  outline: 3px solid #ffbf00;
+  outline-offset: 3px;
+}
+.figura-livro figcaption {
+  margin-top: var(--e-2);
   font-family: var(--fonte-ui);
   font-size: 0.8em;
-  margin-top: var(--e-2);
+  line-height: 1.45;
+  color: var(--leitor-texto-suave, inherit);
+  opacity: 0.85;
 }
-.figura-livro__descricao summary {
-  cursor: pointer;
-  font-weight: 700;
-  min-height: 2rem;
-  color: var(--leitor-link);
+:root[data-contraste='alto'] .figura-livro figcaption {
+  opacity: 1;
 }
 
 .leitor__navegacao {
@@ -797,7 +802,7 @@ mark {
   .imprimindo-capitulo .leitor__navegacao,
   .imprimindo-capitulo .leitor__atalhos,
   .imprimindo-capitulo .leitor__progresso,
-  .imprimindo-capitulo .figura-livro__descricao summary {
+  .imprimindo-capitulo .figura-livro__lupa {
     display: none !important;
   }
   .imprimindo-capitulo .leitor__corpo {
@@ -1487,4 +1492,12 @@ body.com-gaveta {
   margin: 0;
   padding: 0;
   color: inherit;
+}
+
+/* fotos do livro no modo paginado: cabem inteiras na página, com a legenda */
+.leitura-paginada .figura-livro {
+  break-inside: avoid;
+}
+.leitura-paginada .figura-livro img {
+  max-height: 58vh;
 }

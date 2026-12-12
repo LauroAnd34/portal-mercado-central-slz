@@ -114,7 +114,9 @@ el.busca.addEventListener('input', () => {
 function atualizarLista({ anunciarTotal = false } = {}) {
   const visiveis = filtrarPontos(pontos, estado);
   el.lista.innerHTML = visiveis.length
-    ? visiveis.map((p) => renderizarItem(p, p.id === estado.selecionadoId, miniatura(p.id))).join('')
+    ? visiveis
+        .map((p) => renderizarItem(p, p.id === estado.selecionadoId, miniatura(p.id)))
+        .join('')
     : '<li class="ponto-vazio">Nenhum ponto encontrado com esses filtros.</li>';
   const texto = `${visiveis.length} ${visiveis.length === 1 ? 'ponto encontrado' : 'pontos encontrados'}`;
   el.contagem.textContent = texto;
@@ -328,7 +330,7 @@ async function tracarRota(ponto) {
   const area = el.detalhes.querySelector('[data-area-rota]');
   if (!area) return;
   if (!meio.servico) {
-    // ônibus: linhas e paradas perto do Mercado
+    // ônibus: sem dados abertos das linhas; indicamos o aplicativo oficial
     const linkOnibus = linkComoChegar(origem, ponto.coordenadas, 'transit');
     area.innerHTML = renderizarOnibus(ONIBUS, linkOnibus);
     // no iPhone e no iPad, o botão do aplicativo abre a App Store
@@ -339,11 +341,7 @@ async function tracarRota(ponto) {
       area.querySelector('[data-abrir-meu-onibus]')?.setAttribute('href', ONIBUS.app.ios);
     const link = el.detalhes.querySelector('[data-link-google]');
     if (link) link.href = linkOnibus;
-    mapa?.desenharRota(
-      [ONIBUS.parada.coordenadas, MERCADO_CENTRAL.coordenadas],
-      '#8a5a00',
-      'Parada de ônibus',
-    );
+    mapa?.limparRota?.();
     return;
   }
   // modo "como chego lá": sem a localização, não faz sentido sair do Mercado
@@ -388,6 +386,7 @@ async function tracarRota(ponto) {
     rota.coordenadas,
     deMim ? '#1a73e8' : ponto.categoriaInfo.cor,
     `${formatarDistanciaCurta(rota.distanciaKm)} · ${minutos} ${meio.nome.toLowerCase()}`,
+    meio.id,
   );
 }
 
@@ -530,6 +529,7 @@ if (listaRoteiros) {
       roteiro,
       paradasDo(roteiro),
       rotaGuardadaDoRoteiro(roteiro.id)?.distanciaKm ?? distanciaEmLinha(coordenadas) * 1.3,
+      MERCADO_CENTRAL.coordenadas,
     );
   }).join('');
 

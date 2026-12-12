@@ -203,9 +203,11 @@
   padding: 3px;
   background: #fff8e8;
   border-radius: 12px;
-  box-shadow: 0 0 0 2px var(--cor-categoria), 0 4px 9px #102d4980;
+  box-shadow:
+    0 0 0 2px var(--cor-categoria),
+    0 4px 9px #102d4980;
   transform-origin: bottom center;
-  transition: transform .18s ease;
+  transition: transform 0.18s ease;
 }
 .marcador__foto::after {
   content: '';
@@ -220,29 +222,41 @@
   width: 100% !important;
   height: 100% !important;
 }
-.mapa .detalhes--vazio, .explorar__palco .detalhes--vazio {
+.mapa .detalhes--vazio,
+.explorar__palco .detalhes--vazio {
   display: none;
 }
-.mapa .marcador__foto img, .ponto__postal {
+.mapa .marcador__foto img,
+.ponto__postal {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 9px;
   object-fit: cover;
-  filter: saturate(1.16) contrast(1.06) sepia(.12);
+  filter: saturate(1.16) contrast(1.06) sepia(0.12);
 }
 .ponto__postal {
   height: 4.5rem;
   border: 3px solid #fff8e8;
   box-shadow: 0 0 0 1px var(--cor-categoria);
 }
-.mapa--longe .marcador--normal .marcador__foto { transform: scale(.55); }
-.mapa--medio .marcador--normal .marcador__foto { transform: scale(.74); }
-.mapa .marcador:is(:hover,:focus-visible,.marcador--destacado) .marcador__foto {
-  transform: scale(1.12);
+/* as fotos crescem conforme o zoom (variável --escala-marcador, ver
+   mapa-interativo.js): pequenas de longe, maiores de perto, sem exagero */
+.marcador--normal .marcador__foto,
+.marcador--selecionado .marcador__foto {
+  transform: scale(var(--escala-marcador, 1));
 }
 .marcador--mercado .marcador__foto {
-  box-shadow: 0 0 0 3px #bed54a, 0 0 0 6px #144670, 0 5px 12px #102d4999;
+  transform: scale(max(1, var(--escala-marcador, 1)));
+}
+.mapa .marcador:is(:hover, :focus-visible, .marcador--destacado) .marcador__foto {
+  transform: scale(calc(var(--escala-marcador, 1) * 1.12));
+}
+.marcador--mercado .marcador__foto {
+  box-shadow:
+    0 0 0 3px #bed54a,
+    0 0 0 6px #144670,
+    0 5px 12px #102d4999;
 }
 .postal {
   position: relative;
@@ -250,10 +264,12 @@
   border: 1px solid #174766;
   border-radius: 10px;
   background: #fff6e0;
-  box-shadow: inset 0 0 0 2px #fff6e0, inset 0 0 0 3px #488875;
+  box-shadow:
+    inset 0 0 0 2px #fff6e0,
+    inset 0 0 0 3px #488875;
 }
 .postal img {
-  filter: saturate(1.14) contrast(1.06) sepia(.12);
+  filter: saturate(1.14) contrast(1.06) sepia(0.12);
 }
 .marcador__pulso {
   position: absolute;
@@ -798,15 +814,6 @@
   margin: 0 0 var(--e-4);
 }
 
-/* marcadores menores quando o mapa está afastado (menos amontoado) */
-.mapa--longe .marcador--normal svg {
-  transform: scale(0.66);
-  transform-origin: 50% 100%;
-}
-.mapa--medio .marcador--normal svg {
-  transform: scale(0.82);
-  transform-origin: 50% 100%;
-}
 /* destaque quando a pessoa passa o mouse/foco no item da lista */
 .marcador--destacado svg {
   transform: translateY(-8px) scale(1.25) !important;
@@ -1216,7 +1223,9 @@
     scroll-margin-top: var(--altura-cabecalho, 4.5rem);
   }
   .mapa {
-    height: calc(100svh - var(--altura-cabecalho, 4.5rem) - var(--altura-nav-inferior, 0px) - 3.75rem);
+    height: calc(
+      100svh - var(--altura-cabecalho, 4.5rem) - var(--altura-nav-inferior, 0px) - 3.75rem
+    );
     min-height: 13rem;
     border-radius: 0;
     border-inline: 0;
@@ -1412,4 +1421,100 @@
     order: 2;
     margin-top: var(--e-3);
   }
+}
+
+/* viajante que percorre a rota (a pé, bicicleta, moto ou carro) */
+.viajante {
+  background: none;
+  border: 0;
+}
+.viajante__bolha {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0b2a45;
+  box-shadow:
+    0 0 0 3px var(--cor-viajante, #144670),
+    0 4px 10px rgb(16 45 73 / 0.45);
+}
+.viajante__bolha svg {
+  width: 24px;
+  height: 24px;
+}
+:root[data-contraste='alto'] .viajante__bolha {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 3px #ff5252;
+}
+.mapa--arrastando {
+  cursor: grabbing;
+}
+/* roteiro aberto: pontos fora dele ficam apagadinhos */
+.mapa .marcador--apagado {
+  opacity: 0.35;
+  filter: grayscale(0.85);
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+.mapa .marcador--apagado:is(:hover, :focus-visible) {
+  opacity: 0.9;
+  filter: none;
+}
+/* mini mapa no cartão do roteiro */
+.roteiro__mini {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--e-3);
+}
+.roteiro__mini-fundo {
+  fill: color-mix(in srgb, var(--cor-roteiro, #144670) 12%, #f4efe2);
+}
+:root[data-tema='escuro'] .roteiro__mini-fundo {
+  fill: #1b2a38;
+}
+:root[data-contraste='alto'] .roteiro__mini-fundo {
+  fill: #000;
+  stroke: #ff5252;
+  stroke-width: 2;
+}
+/* tempo saindo do Mercado em cada linha (só com o mapa mais perto) */
+.leaflet-tooltip.rotulo-raio {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.leaflet-tooltip.rotulo-raio::before {
+  display: none;
+}
+.rotulo-raio span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 7px 1px 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b2a45;
+  font: 700 0.72rem/1.4 var(--fonte-ui);
+  box-shadow:
+    0 0 0 2px var(--cor-categoria),
+    0 2px 5px rgb(16 45 73 / 0.3);
+  white-space: nowrap;
+}
+.rotulo-raio svg {
+  width: 14px;
+  height: 14px;
+}
+.mapa:not(.mapa--com-tempos) .rotulo-raio {
+  display: none;
+}
+:root[data-contraste='alto'] .rotulo-raio span {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 2px #ff5252;
 }

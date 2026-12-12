@@ -78,6 +78,38 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     }, 120);
   });
 
+  /* ---------- barras somem sozinhas ----------
+   * Como no Kindle: depois de alguns segundos sem mexer nelas, as barras de
+   * cima e de baixo somem. Um toque no meio da página traz de volta. */
+  const ESPERA_OCULTAR = 4000;
+  let temporizador = 0;
+  let sobreBarras = false;
+  const agendarOcultar = () => {
+    clearTimeout(temporizador);
+    if (!ativo || document.body.classList.contains('leitura-sem-ferramentas')) return;
+    temporizador = setTimeout(() => {
+      const emUso =
+        sobreBarras ||
+        leitor.querySelector(
+          '.leitor__topo:focus-within, .leitor__barra:focus-within, .leitor__rodape-leitura:focus-within, [data-gaveta]:not([hidden])',
+        ) ||
+        leitor.dataset.estadoVoz === 'falando' ||
+        document.querySelector('dialog[open]');
+      if (emUso) return agendarOcultar();
+      if (ativo) document.body.classList.add('leitura-sem-ferramentas');
+    }, ESPERA_OCULTAR);
+  };
+  leitor
+    .querySelectorAll('.leitor__topo, .leitor__barra, .leitor__rodape-leitura')
+    .forEach((barra) => {
+      barra.addEventListener('pointerenter', () => (sobreBarras = true));
+      barra.addEventListener('pointerleave', () => {
+        sobreBarras = false;
+        agendarOcultar();
+      });
+      barra.addEventListener('focusout', () => agendarOcultar());
+    });
+
   /* ---------- toques, cliques e gestos ---------- */
   let inicio = null;
   texto.addEventListener('pointerdown', (evento) => {
@@ -103,7 +135,10 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     const fracao = (evento.clientX - caixa.left) / caixa.width;
     if (fracao > 0.7) proxima();
     else if (fracao < 0.3) anterior();
-    else document.body.classList.toggle('leitura-sem-ferramentas');
+    else {
+      document.body.classList.toggle('leitura-sem-ferramentas');
+      agendarOcultar();
+    }
   });
   // roda do mouse/trackpad: vira UMA página por gesto. O trackpad continua
   // mandando eventos por um tempo depois que o dedo sai (inércia) — esses
@@ -166,11 +201,14 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     ligar() {
       ativo = true;
       document.body.classList.add('leitura-paginada');
+      document.body.classList.remove('leitura-sem-ferramentas');
       pagina = 0;
+      agendarOcultar();
       requestAnimationFrame(medir);
     },
     desligar() {
       ativo = false;
+      clearTimeout(temporizador);
       document.body.classList.remove('leitura-paginada', 'leitura-sem-ferramentas');
       texto.style.columnWidth = '';
       texto.style.columnGap = '';

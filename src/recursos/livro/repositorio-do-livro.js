@@ -21,15 +21,18 @@ const imagens = import.meta.glob('../../../conteudo/livro/*.{svg,png,jpg,jpeg,we
 const urlDaImagem = (nome) =>
   Object.entries(imagens).find(([caminho]) => caminho.endsWith(`/${nome}`))?.[1] ?? nome;
 
-/** Renderizador: imagens viram <figure> com descrição expansível. */
+/** Renderizador: imagens viram <figure> com legenda; tocar amplia a foto. */
 const renderizador = new marked.Renderer();
-renderizador.image = ({ href, text }) => `
+renderizador.image = ({ href, text, title }) => `
   <figure class="figura-livro">
-    <img src="${urlDaImagem(href)}" alt="${escaparHtml(text)}" loading="lazy" />
-    <details class="figura-livro__descricao">
-      <summary>Descrição da imagem</summary>
-      <p>${escaparHtml(text)}</p>
-    </details>
+    <button type="button" class="figura-livro__ampliar" data-ampliar-figura aria-haspopup="dialog">
+      <img src="${urlDaImagem(href)}" alt="${escaparHtml(text)}" loading="lazy" decoding="async" />
+      <span class="figura-livro__lupa" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="somente-leitor">Ampliar foto</span>
+    </button>
+    ${title ? `<figcaption>${escaparHtml(title)}</figcaption>` : ''}
   </figure>`;
 marked.use({ renderer: renderizador, gfm: true });
 

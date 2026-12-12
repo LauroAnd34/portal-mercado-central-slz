@@ -38,8 +38,8 @@ pandoc $CAPITULOS --resource-path="$ORIGEM" -s --toc --toc-depth=1 \
   -M lang=pt-BR -M title="$TITULO" -M subtitle="$SUBTITULO" -M author="$AUTORIA" \
   -M aviso="$EDICAO" --template=ferramentas/modelo-livro.html \
   -o "$TMP/livro.html"
-cp "$ORIGEM"/*.svg "$ORIGEM"/*.jpg "$ORIGEM"/*.png "$TMP/" 2>/dev/null || true
-weasyprint --pdf-variant pdf/ua-1 -s ferramentas/livro-pdf.css "$TMP/livro.html" "$DESTINO/$NOME.pdf"
+cp "$ORIGEM"/*.svg "$ORIGEM"/*.jpg "$ORIGEM"/*.png "$ORIGEM"/*.webp "$TMP/" 2>/dev/null || true
+weasyprint --pdf-variant pdf/ua-1 --optimize-images -j 65 -D 100 -s ferramentas/livro-pdf.css "$TMP/livro.html" "$DESTINO/$NOME.pdf"
 
 rm -rf "$TMP"
 echo "Livro gerado em $DESTINO:"; ls -lh "$DESTINO"
