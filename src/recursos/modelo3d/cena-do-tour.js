@@ -696,6 +696,34 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   const loader = new GLTFLoader();
   const parseGLB = (buf) => new Promise((ok, err) => loader.parse(buf, '', ok, err));
 
+  /* O modelo tem alguns painéis de "moldura" esticados por engano (um deles
+     virava uma parede vermelha de 48 m no meio do salão). Molduras de verdade
+     são faixas finas: qualquer face delas maior que 20 m² é descartada. */
+  const semFacesGigantes = (geo, limite = 20) => {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    const pos = g.attributes.position;
+    const a = new THREE.Vector3(),
+      b = new THREE.Vector3(),
+      c = new THREE.Vector3();
+    const manter = [];
+    for (let t = 0; t < pos.count; t += 3) {
+      a.fromBufferAttribute(pos, t);
+      b.fromBufferAttribute(pos, t + 1);
+      c.fromBufferAttribute(pos, t + 2);
+      const area = b.sub(a).cross(c.sub(a)).length() / 2;
+      if (area <= limite) manter.push(t);
+    }
+    if (manter.length * 3 === pos.count) return g;
+    const nova = new THREE.BufferGeometry();
+    for (const [nome, atributo] of Object.entries(g.attributes)) {
+      const n = atributo.itemSize;
+      const dados = new atributo.array.constructor(manter.length * 3 * n);
+      manter.forEach((t, i) => dados.set(atributo.array.subarray(t * n, (t + 3) * n), i * 3 * n));
+      nova.setAttribute(nome, new THREE.BufferAttribute(dados, n, atributo.normalized));
+    }
+    return nova;
+  };
+
   // ---------- prédio: junta todas as peças por material (284 -> ~25 desenhos)
   let structureReady = false;
   tick(1);
@@ -723,6 +751,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
             if (k !== 'position' && k !== 'uv') geo.deleteAttribute(k);
           geo.computeVertexNormals();
         } else geo = worldUV(toFloat(o.geometry.clone()).applyMatrix4(o.matrixWorld), def[1]);
+        if (/^Moldura_/.test(mn)) geo = semFacesGigantes(geo);
         const shadow = !/Tubo|Luminaria|ENTRADA|Grade/.test(o.name + mn);
         key += shadow ? '' : '_ns';
         if (!groups.has(key)) groups.set(key, { mat: def[0], geos: [], shadow });
