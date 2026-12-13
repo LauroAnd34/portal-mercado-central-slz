@@ -33,7 +33,7 @@ describe('analisador de capítulos', () => {
   });
   it('ordena os capítulos reais pelo prefixo numérico', () => {
     const capitulos = montarCapitulos(arquivos);
-    expect(capitulos[0].titulo).toBe('Linha do tempo');
+    expect(capitulos[0].titulo).toBe('Capa');
     expect(capitulos.map((c) => c.ordem)).toEqual(capitulos.map((_, i) => i));
     expect(new Set(capitulos.map((c) => c.id)).size).toBe(capitulos.length);
   });

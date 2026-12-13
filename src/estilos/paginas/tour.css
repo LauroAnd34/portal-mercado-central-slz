@@ -494,3 +494,49 @@ body.tour-em-tela-cheia {
     margin-right: 4.5rem;
   }
 }
+
+/* botão de recolher a lista de paradas: só na tela cheia */
+.tour__roteiro-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+}
+.tour__recolher {
+  display: none;
+}
+.tour--tela-cheia .tour__recolher {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+.tour--tela-cheia .tour__recolher:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+.tour--tela-cheia .tour__recolher:focus-visible {
+  outline: 3px solid #ffbf00;
+  outline-offset: 2px;
+}
+.tour__recolher svg {
+  transition: transform 0.2s ease;
+}
+.tour--tela-cheia .tour__roteiro--recolhido {
+  width: auto;
+  opacity: 0.9;
+}
+.tour--tela-cheia .tour__roteiro--recolhido .tour__lista {
+  display: none;
+}
+.tour--tela-cheia .tour__roteiro--recolhido .tour__roteiro-topo h2 {
+  margin: 0;
+}
+.tour__roteiro--recolhido .tour__recolher svg {
+  transform: rotate(180deg);
+}

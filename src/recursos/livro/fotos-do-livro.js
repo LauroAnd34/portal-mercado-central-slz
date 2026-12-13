@@ -5,13 +5,13 @@
  */
 import { criarVisualizador } from '../fotos/visualizador.js';
 import { escaparHtml } from '../../nucleo/dom.js';
+import { criarFolheador, PAGINAS as PAGINAS_DO_LIVRO } from './folheador-3d.js';
 
-// páginas exportadas da diagramação (publico/livro/paginas). As páginas de
-// rascunho (modelos com texto provisório) ficam de fora até a versão final.
-const PAGINAS = [1, 3, 8, 9, 10, 12, ...Array.from({ length: 68 }, (_, i) => i + 14)];
+const PAGINAS = PAGINAS_DO_LIVRO;
 
 export function iniciarFotosDoLivro() {
   const visualizador = criarVisualizador();
+  const folheador = criarFolheador();
   if (!visualizador) return;
 
   document.addEventListener('click', (evento) => {
@@ -32,6 +32,10 @@ export function iniciarFotosDoLivro() {
       return;
     }
     if (evento.target.closest('[data-folhear-livro]')) {
+      folheador?.abrir(0);
+      return;
+    }
+    if (evento.target.closest('[data-folheador-ampliar]')) {
       visualizador.abrir(
         PAGINAS.map((n) => ({
           src: `./livro/paginas/p${String(n).padStart(2, '0')}.webp`,
@@ -39,7 +43,7 @@ export function iniciarFotosDoLivro() {
           titulo: n === 1 ? 'Capa' : `Página ${n}`,
           credito: 'Livro Mercado Central, 1ª edição, 2026. Versão em diagramação.',
         })),
-        0,
+        Math.max(0, PAGINAS.indexOf(folheador?.paginaAtual())),
       );
     }
   });

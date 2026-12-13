@@ -920,6 +920,83 @@
       </section>
     </main>
 
+    <dialog class="folheador" data-folheador aria-labelledby="folheador-titulo">
+      <div class="folheador__topo">
+        <button type="button" class="botao-3d" data-fechar-folheador aria-label="Fechar o livro">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <div class="folheador__titulos">
+          <h2 id="folheador-titulo" class="folheador__titulo">Mercado Central · São Luís</h2>
+          <p class="folheador__contador" data-folheador-contador aria-live="polite"></p>
+        </div>
+        <button
+          type="button"
+          class="botao-3d"
+          data-folheador-ampliar
+          aria-label="Ampliar a página para ler com zoom"
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+            <circle
+              cx="10.5"
+              cy="10.5"
+              r="6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            />
+            <path
+              d="M15 15l5 5M10.5 8v5M8 10.5h5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="folheador__palco" data-folheador-palco>
+        <div class="folheador__livro" data-folheador-livro></div>
+      </div>
+      <div class="folheador__base">
+        <button type="button" class="botao-3d" data-folheador-anterior aria-label="Página anterior">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <label class="folheador__barra">
+          <span class="somente-leitor">Ir para a página</span>
+          <input type="range" min="0" max="1" step="1" value="0" data-folheador-barra />
+        </label>
+        <button type="button" class="botao-3d" data-folheador-proxima aria-label="Próxima página">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <p class="folheador__dica">Toque na página ou arraste para virar. Versão em diagramação.</p>
+    </dialog>
     <!-- @include visualizador.html -->
     <!-- @include rodape.html -->
     <script type="module" src="./src/paginas/livro.js"></script>

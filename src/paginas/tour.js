@@ -47,3 +47,11 @@ document.addEventListener('keydown', (evento) => {
   )
     aplicarTelaCheia(false);
 });
+
+/* Na tela cheia, a lista de paradas pode ser recolhida para ver mais da cena. */
+const recolher = painel.querySelector('[data-tour-recolher]');
+recolher?.addEventListener('click', () => {
+  const roteiro = recolher.closest('.tour__roteiro');
+  const recolhido = roteiro.classList.toggle('tour__roteiro--recolhido');
+  recolher.setAttribute('aria-expanded', String(!recolhido));
+});

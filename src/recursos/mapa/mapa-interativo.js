@@ -8,6 +8,7 @@ import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
 import { miniatura } from '../../dados/fotos-mapa.js';
 import { MEIOS, minutosPorDistancia } from './meios-de-transporte.js';
+import { desenharViajante as htmlDoViajante, RITMO } from './viajantes.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
 const caminhoAte = (mercado, ponto) =>
@@ -235,29 +236,62 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         pontos[i - 1].lng + (pontos[i].lng - pontos[i - 1].lng) * t,
       );
     };
+    const html = htmlDoViajante(meioId);
+    if (!html) return;
+    const clara = `color-mix(in srgb, ${cor} 55%, #ffffff)`;
     const viajante = L.marker(pontos[0], {
       icon: L.divIcon({
         className: 'viajante',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-        html: `<span class="viajante__bolha" style="--cor-viajante:${cor}">${meio.icone}</span>`,
+        iconSize: [80, 80],
+        iconAnchor: [40, 70],
+        html: `<span class="viajante__vira" style="--cor-viajante:${cor};--cor-viajante-clara:${clara}">${html}</span>`,
       }),
       interactive: false,
       keyboard: false,
-      zIndexOffset: 900,
+      zIndexOffset: 5000,
     }).addTo(camadaRota);
+    // rastro: o trecho já percorrido fica mais forte
+    const rastro = L.polyline([pontos[0]], {
+      color: cor,
+      weight: 8,
+      opacity: 0.55,
+      lineCap: 'round',
+      interactive: false,
+    }).addTo(camadaRota);
+    const elemento = () => viajante.getElement()?.querySelector('.viajante__vira');
     if (semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       viajante.setLatLng(posicaoEm(0.5));
+      elemento()?.classList.add('viajante--parado');
       return;
     }
-    // duração pela distância: 4 s em rotas curtas, até 10 s nas longas
-    const duracao = Math.min(10000, Math.max(4000, total * 1.2));
+    /* Ritmo calmo, para dar tempo de acompanhar: 12 s em rotas curtas, até
+       30 s nas longas; quem anda a pé vai mais devagar que o carro. */
+    const duracao = Math.min(30000, Math.max(12000, 9000 + total * 4)) * (RITMO[meioId] ?? 1);
+    const pausa = 1800;
     let inicio = 0;
+    let ultimo = pontos[0];
+    let olhandoEsquerda = null;
     const passo = (agora) => {
       if (!inicio) inicio = agora;
-      const decorrido = (agora - inicio) % (duracao + 1200); // pausa no destino
+      const decorrido = (agora - inicio) % (duracao + pausa);
       const fracao = Math.min(1, decorrido / duracao);
-      viajante.setLatLng(posicaoEm(fracao));
+      // suaviza a saída e a chegada
+      const suave = fracao < 0.5 ? 2 * fracao * fracao : 1 - (-2 * fracao + 2) ** 2 / 2;
+      const aqui = posicaoEm(suave);
+      viajante.setLatLng(aqui);
+      if (decorrido < 40) rastro.setLatLngs([pontos[0]]);
+      else if (fracao < 1) rastro.addLatLng(aqui);
+      // vira o bonequinho para o lado em que está indo
+      const dx = mapa.latLngToLayerPoint(aqui).x - mapa.latLngToLayerPoint(ultimo).x;
+      if (Math.abs(dx) > 0.6) {
+        const esquerda = dx < 0;
+        if (esquerda !== olhandoEsquerda) {
+          olhandoEsquerda = esquerda;
+          elemento()?.classList.toggle('viajante--esquerda', esquerda);
+        }
+      }
+      elemento()?.classList.toggle('viajante--parado', fracao >= 1);
+      ultimo = aqui;
       animacaoViajante = requestAnimationFrame(passo);
     };
     animacaoViajante = requestAnimationFrame(passo);

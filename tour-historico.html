@@ -96,8 +96,29 @@
           </div>
 
           <nav class="tour__roteiro" aria-labelledby="tour-paradas">
-            <h2 id="tour-paradas">Paradas do tour</h2>
-            <ol class="tour__lista" data-tour="stops"></ol>
+            <div class="tour__roteiro-topo">
+              <h2 id="tour-paradas">Paradas do tour</h2>
+              <button
+                type="button"
+                class="tour__recolher"
+                data-tour-recolher
+                aria-expanded="true"
+                aria-controls="tour-lista"
+              >
+                <span class="somente-leitor">Mostrar ou esconder a lista de paradas</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                  <path
+                    d="M6 15l6-6 6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <ol class="tour__lista" id="tour-lista" data-tour="stops"></ol>
           </nav>
         </div>
 
