@@ -386,7 +386,6 @@ async function tracarRota(ponto) {
     rota.coordenadas,
     deMim ? '#1a73e8' : ponto.categoriaInfo.cor,
     `${formatarDistanciaCurta(rota.distanciaKm)} · ${minutos} ${meio.nome.toLowerCase()}`,
-    meio.id,
   );
 }
 

@@ -7,8 +7,6 @@ import 'leaflet/dist/leaflet.css';
 import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
 import { miniatura } from '../../dados/fotos-mapa.js';
-import { MEIOS } from './meios-de-transporte.js';
-import { RITMO } from './viajantes.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
 const caminhoAte = (mercado, ponto) =>
@@ -236,113 +234,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     }
   };
 
-  /* ---------- Viajante: um bonequinho que percorre a rota ----------
-   * Pessoa a pé, bicicleta, moto ou carro, conforme o meio escolhido.
-   * Com "reduzir movimento", fica parado no meio do caminho. */
-  let animacaoViajante = 0;
-  let vezViajante = 0;
-  let limparViajante3d = () => {};
-  const pararViajante = () => {
-    cancelAnimationFrame(animacaoViajante);
-    vezViajante++;
-    limparViajante3d();
-    limparViajante3d = () => {};
-  };
-  const desenharViajante = (coordenadas, meioId, cor) => {
-    pararViajante();
-    const meio = MEIOS.find((m) => m.id === meioId);
-    if (!meio || coordenadas.length < 2) return;
-    const pontos = coordenadas.map((c) => L.latLng(c));
-    const acumulado = [0];
-    for (let i = 1; i < pontos.length; i++)
-      acumulado.push(acumulado[i - 1] + pontos[i - 1].distanceTo(pontos[i]));
-    const total = acumulado.at(-1);
-    if (!total) return;
-    const posicaoEm = (fracao) => {
-      const alvo = fracao * total;
-      const i = acumulado.findIndex((d) => d >= alvo);
-      if (i <= 0) return pontos[0];
-      const t = (alvo - acumulado[i - 1]) / (acumulado[i] - acumulado[i - 1] || 1);
-      return L.latLng(
-        pontos[i - 1].lat + (pontos[i].lat - pontos[i - 1].lat) * t,
-        pontos[i - 1].lng + (pontos[i].lng - pontos[i - 1].lng) * t,
-      );
-    };
-    const parado = semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minhaVez = ++vezViajante;
-    import('./viajante-3d.js')
-      .then(({ criarViajante3D }) => criarViajante3D(meioId, cor, meioId === 'carro' ? 150 : 130))
-      .then((viajante3d) => {
-        if (minhaVez !== vezViajante) return viajante3d.destruir();
-        const lado = meioId === 'carro' ? 150 : 130;
-        const icone = L.divIcon({
-          className: 'viajante-3d',
-          iconSize: [lado, lado],
-          iconAnchor: viajante3d.ancora,
-          html: '',
-        });
-        const marcador = L.marker(parado ? posicaoEm(0.5) : pontos[0], {
-          icon: icone,
-          interactive: false,
-          keyboard: false,
-          zIndexOffset: 20000,
-        }).addTo(camadaRota);
-        // cresce e diminui com o zoom, como as fotos, sem sair do lugar
-        viajante3d.elemento.style.transformOrigin = `${viajante3d.ancora[0]}px ${viajante3d.ancora[1]}px`;
-        marcador.getElement()?.append(viajante3d.elemento);
-        /* Durante o zoom o Leaflet anima as camadas sozinho: mexer no marcador
-           nessa hora faz ele "fugir" do caminho. Então o viajante espera o
-           zoom acabar e continua exatamente de onde estava na rota. */
-        let ampliando = false;
-        const inicioZoom = () => (ampliando = true);
-        const fimZoom = () => {
-          ampliando = false;
-          ultimo = mapa.latLngToLayerPoint(marcador.getLatLng());
-        };
-        mapa.on('zoomstart', inicioZoom);
-        mapa.on('zoomend', fimZoom);
-        limparViajante3d = () => {
-          mapa.off('zoomstart', inicioZoom);
-          mapa.off('zoomend', fimZoom);
-          viajante3d.destruir();
-        };
-        /* Ritmo calmo: 12 s em rotas curtas, até 30 s nas longas; a pé é
-           mais devagar que de carro. Sai e chega suavemente. */
-        const duracao = Math.min(30000, Math.max(12000, 9000 + total * 4)) * (RITMO[meioId] ?? 1);
-        const pausa = 1800;
-        let decorrido = 0;
-        let anterior = 0;
-        let ultimo = mapa.latLngToLayerPoint(pontos[0]);
-        const passo = (agora) => {
-          if (!anterior) anterior = agora;
-          const dt = Math.min(0.05, (agora - anterior) / 1000);
-          anterior = agora;
-          if (parado) {
-            viajante3d.atualizar(dt, 0, 1, false);
-            return;
-          }
-          if (ampliando) {
-            // segue animando no lugar, sem avançar na rota
-            viajante3d.atualizar(dt, 0, 0, false);
-            animacaoViajante = requestAnimationFrame(passo);
-            return;
-          }
-          decorrido = (decorrido + dt * 1000) % (duracao + pausa);
-          const fracao = Math.min(1, decorrido / duracao);
-          const suave = fracao < 0.5 ? 2 * fracao * fracao : 1 - (-2 * fracao + 2) ** 2 / 2;
-          const aqui = posicaoEm(suave);
-          marcador.setLatLng(aqui);
-          const ponto = mapa.latLngToLayerPoint(aqui);
-          if (decorrido < dt * 1000 * 1.5) ultimo = ponto; // recomeçou
-          viajante3d.atualizar(dt, ponto.x - ultimo.x, ponto.y - ultimo.y, fracao < 1);
-          ultimo = ponto;
-          animacaoViajante = requestAnimationFrame(passo);
-        };
-        animacaoViajante = requestAnimationFrame(passo);
-      })
-      .catch(() => {}); // sem WebGL: fica só a linha da rota
-  };
-
   /* Com um roteiro aberto, os pontos que não fazem parte dele (inclusive o
    * Mercado) ficam apagadinhos, mas continuam no mapa e clicáveis. */
   let idsDoRoteiro = null;
@@ -379,7 +270,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         rotularMarcador(anterior.marcador, `${anterior.ponto.nome} (${anterior.categoria.nome})`);
       }
       selecionadoId = id;
-      pararViajante();
       camadaRota.clearLayers();
       if (id) {
         camadaRoteiro.clearLayers();
@@ -415,8 +305,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       }
     },
     /** Desenha a rota real (ou aproximada), com rótulo de distância e tempo no meio. */
-    desenharRota(coordenadas, cor, rotulo = '', meioId = null) {
-      pararViajante();
+    desenharRota(coordenadas, cor, rotulo = '') {
       camadaRota.clearLayers();
       L.polyline(coordenadas, {
         color: '#ffffff',
@@ -443,7 +332,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           .setContent(rotulo)
           .addTo(camadaRota);
       }
-      if (meioId) desenharViajante(coordenadas, meioId, cor);
       mapa.flyToBounds(L.latLngBounds(coordenadas), {
         ...margens(),
         maxZoom: 17,
@@ -572,7 +460,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     },
     /** Apaga o caminho desenhado (ex.: enquanto espera a localização da pessoa). */
     limparRota() {
-      pararViajante();
       camadaRota.clearLayers();
     },
     limparRoteiro() {
