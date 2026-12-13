@@ -1,9 +1,5 @@
 # Linha do tempo
 
-Antes de começar, um passeio rápido pelas fases da história contada neste livro.
-
-![Cesto de camarão seco em primeiro plano e, ao fundo, prateleiras cheias de garrafas de licores e pimentas, numa banca do Mercado Central.](livro-p10-0.webp "Banca do Mercado Central")
-
 ## 1830-1854
 
 Onde o mar invadia a cidade, pulsava o comércio de carnes, frutas e aves entre o Beco Escuro e a Rua da Saúde. Entre fontes recém-erguidas, o curtume de Lourenço Belfort e um teatro sobre antigos tanques, o Largo do Açougue Velho moldava a vida à beira-mar.
@@ -24,4 +20,4 @@ Para apagar os rastros coloniais e abrir caminho à Avenida Magalhães de Almeid
 
 Entre 1940 e 1950, o Mercado Central consolidou sua arquitetura Art Déco. A partir de 1974, passou a ser protegido pelos tombamentos federal, estadual e, em 1997, pela UNESCO. Após décadas de degradação e descaracterização, agravadas por um incêndio em 2016, foram iniciadas ações judiciais e projetos de restauração. Em 2025, foi inaugurado o Mercado da Cidade para abrigar temporariamente os feirantes e, em 2026, tiveram início as obras de restauração e modernização do Mercado Central, preservando seu valor histórico e arquitetônico.
 
-![Fotografia antiga em tom sépia de uma praça com árvores, um carro de boi e casarões ao fundo.](livro-p08-0.webp "São Luís antiga")
+![Documento manuscrito antigo em tinta marrom, com caligrafia cursiva, sobre papel envelhecido.](livro-p16-0.webp "Fonte: Dreyfus Azoubel via @foto.azoubel_acervo")

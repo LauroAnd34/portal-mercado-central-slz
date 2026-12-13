@@ -6,9 +6,8 @@
  */
 import { anunciar } from '../../nucleo/anunciador.js';
 
-// páginas exportadas da diagramação (publico/livro/paginas). As páginas de
-// rascunho (modelos com texto provisório) ficam de fora até a versão final.
-export const PAGINAS = [1, 3, 8, 9, 10, 12, ...Array.from({ length: 68 }, (_, i) => i + 14)];
+// páginas exportadas da diagramação (publico/livro/paginas), na ordem do livro.
+export const PAGINAS = Array.from({ length: 81 }, (_, i) => i + 1); // páginas 1 a 81 (82 a 89 estão em branco)
 const url = (n) => `./livro/paginas/p${String(n).padStart(2, '0')}.webp`;
 const DURACAO = 1100;
 

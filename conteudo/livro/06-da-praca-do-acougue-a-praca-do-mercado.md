@@ -36,7 +36,7 @@ Apesar do entusiasmo inicial, houve um longo caminho entre a solicitação da C�
 
 ![Recorte de jornal antigo: anúncio de uma casa de pasto francesa numa barraca da Praça do Mercado.](livro-p22-0.webp "Anúncio de jornal de São Luís")
 
-![Recorte de jornal antigo com o título "Attenção!!!", sobre um talho de carne na Praça do Mercado.](livro-p22-1.webp "Diario do Maranhão, 1.º de março de 1875")
+![Recorte de jornal antigo com o título "Attenção!!!", sobre um talho de carne na Praça do Mercado.](livro-p22-1.webp "Diario do Maranhão, de 1.º de março de 1875")
 
 ![Anúncio antigo de D. Alves da Silva & C., na Praça do Mercado n. 56, oferecendo vinhos.](livro-p22-2.webp "Anúncio de jornal de São Luís")
 

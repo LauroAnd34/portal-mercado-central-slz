@@ -2,8 +2,6 @@
 
 ![Abertura do capítulo: um cesto de palha azul emoldura bancas de artesanato, com o título "Vida na Cidade".](livro-p65-0.webp "Abertura do capítulo")
 
-As histórias a seguir foram contadas por feirantes do Mercado Central em entrevistas com a equipe do projeto.
-
 ## Antônio
 
 O senhor Antônio também desempenhou um papel vital na liderança da feira. Ele fez parte da administração do Mercado Central através da associação por oito anos, trabalhando em parceria com o Sr. Manequim. Numa época em que o presidente da Câmara (anterior a Mauro Fecury) ameaçou fechar a feira devido ao seu estado de degradação, o senhor Antônio assumiu a responsabilidade, reunindo 10 homens "com vergonha na cara" para revitalizar o espaço.
