@@ -391,6 +391,15 @@ export function iniciarLeitor(leitor) {
     exibir(capitulos.findIndex((c) => c.id === botao.dataset.irCapitulo));
   });
 
+  // links do sumário diagramado (página do livro) levam ao capítulo
+  elementos.texto.addEventListener('click', (evento) => {
+    const link = evento.target.closest('[data-ir-capitulo]');
+    if (!link) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    exibir(capitulos.findIndex((c) => c.id === link.dataset.irCapitulo));
+  });
+
   /* ---------- Eventos de navegação ---------- */
   elementos.sumario.addEventListener('click', (evento) => {
     const link = evento.target.closest('a[data-indice]');

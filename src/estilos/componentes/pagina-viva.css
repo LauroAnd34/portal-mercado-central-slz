@@ -1,0 +1,80 @@
+/* Página do livro com a arte da diagramação e o texto de verdade por cima */
+.pagina-viva {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #fbf8f2;
+  color: #231f20;
+  font-family: 'Urbanist', var(--fonte-ui), sans-serif;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+}
+.pagina-viva__fundo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+.pagina-viva__texto {
+  position: absolute;
+  inset: 0;
+}
+.pv-linha {
+  position: absolute;
+  white-space: pre;
+}
+.pv-j > span {
+  display: flex;
+  justify-content: space-between;
+  white-space: pre;
+}
+.pv-j {
+  display: flex;
+}
+.pv-j > span,
+.pv-j > a {
+  flex: 1;
+}
+.pv-j > a > span {
+  display: flex;
+  justify-content: space-between;
+}
+.pv-u {
+  font-weight: 400;
+  font-style: normal;
+}
+.pv-ui {
+  font-weight: 400;
+  font-style: italic;
+}
+.pv-ub {
+  font-weight: 700;
+}
+/* títulos cursivos: o desenho está na arte; o texto fica invisível por cima */
+.pv-z {
+  color: transparent !important;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.pv-link {
+  color: inherit;
+  text-decoration: none;
+}
+.pv-link:hover,
+.pv-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.pv-link:focus-visible {
+  outline: 2px solid #ffbf00;
+  outline-offset: 2px;
+}
+:root[data-contraste='alto'] .pagina-viva {
+  outline: 2px solid #ff5252;
+}

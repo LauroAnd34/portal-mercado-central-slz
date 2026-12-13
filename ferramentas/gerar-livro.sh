@@ -17,15 +17,39 @@ SUBTITULO=$(python3 -c "import json;print(json.load(open('$ORIGEM/livro.json'))[
 AUTORIA=$(python3 -c "import json;print(json.load(open('$ORIGEM/livro.json'))['autoria'])")
 EDICAO=$(python3 -c "import json;print(json.load(open('$ORIGEM/livro.json')).get('edicao',''))")
 mkdir -p "$DESTINO"
-CAPITULOS=$(ls "$ORIGEM"/[0-9]*.md | sort)
 TMP=$(mktemp -d)
+# páginas diagramadas ({{pagina:N}}): nas versões para baixar entram como
+# imagem da página inteira (com o texto), gerada a partir do PDF da diagramação
+PDF_DIAGRAMACAO="${PDF_DIAGRAMACAO:-conteudo/livro/diagramacao.pdf}"
+python3 - "$ORIGEM" "$TMP" "$PDF_DIAGRAMACAO" <<'PY'
+import os, re, shutil, sys
+origem, tmp, pdf = sys.argv[1:4]
+doc = None
+if os.path.exists(pdf):
+    import pymupdf
+    doc = pymupdf.open(pdf)
+for nome in sorted(os.listdir(origem)):
+    if not re.match(r'\d+.*\.md$', nome):
+        continue
+    texto = open(os.path.join(origem, nome), encoding='utf-8').read()
+    def trocar(m):
+        n = int(m.group(1))
+        arquivo = f'pagina-{n:02d}.jpg'
+        if doc and not os.path.exists(os.path.join(tmp, arquivo)):
+            pix = doc[n - 1].get_pixmap(matrix=pymupdf.Matrix(1.3, 1.3), colorspace=pymupdf.csRGB)
+            pix.save(os.path.join(tmp, arquivo), jpg_quality=78)
+        return f'![Página {n} do livro]({arquivo})' if doc else ''
+    texto = re.sub(r'^\{\{pagina:(\d+)\}\}$', trocar, texto, flags=re.M)
+    open(os.path.join(tmp, nome), 'w', encoding='utf-8').write(texto)
+PY
+CAPITULOS=$(ls "$TMP"/[0-9]*.md | sort)
 
 # --- capa em Markdown para EPUB/TXT
 printf '%% %s\n%% %s\n\n' "$TITULO: $SUBTITULO" "$AUTORIA" > "$TMP/meta.md"
 
 # --- EPUB
 pandoc "$TMP/meta.md" $CAPITULOS \
-  --resource-path="$ORIGEM" --toc --toc-depth=1 --split-level=1 \
+  --resource-path="$ORIGEM:$TMP" --toc --toc-depth=1 --split-level=1 \
   -M lang=pt-BR -M title="$TITULO" -M subtitle="$SUBTITULO" -M author="$AUTORIA" \
   -o "$DESTINO/$NOME.epub"
 
@@ -34,7 +58,7 @@ pandoc "$TMP/meta.md" $CAPITULOS \
   pandoc $CAPITULOS -t plain --wrap=auto --columns=80; } > "$DESTINO/$NOME.txt"
 
 # --- PDF (HTML intermediário + CSS de impressão)
-pandoc $CAPITULOS --resource-path="$ORIGEM" -s --toc --toc-depth=1 \
+pandoc $CAPITULOS --resource-path="$ORIGEM:$TMP" -s --toc --toc-depth=1 \
   -M lang=pt-BR -M title="$TITULO" -M subtitle="$SUBTITULO" -M author="$AUTORIA" \
   -M aviso="$EDICAO" --template=ferramentas/modelo-livro.html \
   -o "$TMP/livro.html"

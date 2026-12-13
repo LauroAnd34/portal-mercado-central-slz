@@ -5,56 +5,16 @@ Prefeitura Municipal de São Luís
 
 Capa
 
-[Capa do livro: o título “Mercado Central, São Luís, Maranhão” em letra cursiva
-branca sobre um degradê azul e verde, e embaixo uma foto antiga em preto e
-branco da fachada do Mercado, com pessoas na calçada.]
+[Página 1 do livro]
 
-Mercado Central
-São Luís · Maranhão
-1ª edição · 2026
+[Página 2 do livro]
 
-[Folha de rosto do livro: “Mercado Central, 1ª edição, 2026” sobre uma foto
-antiga e esmaecida da esquina do Mercado.]
-
-Catalogação na publicação (CIP)
-
-  Texto provisório da diagramação. Esta é a ficha de exemplo que está no arquivo
-  do livro neste momento (veio de um modelo de outro livro). Ela será trocada
-  pela ficha definitiva da equipe.
-
-Mercado Central
-L000 Mercado Central 90 anos de Histórias - Belo Horizonte: Lápis Raro, 2019
-160p.
-ISBN 123-45-6789-123-4
-1. História - Atividade Comercial - Brasil I. Título
-CDU: 929.3
-Bibliotecária Responsável:
-
-Sumário
-
-[Página do sumário: à esquerda, gravura antiga em sépia de uma rua com
-escadaria; à direita, a lista dos capítulos.]
-
--   Prefácio
--   Apresentação (técnico)
--   Linha do tempo (página a página)
--   Da praça açougue a Praça do Mercado
--   Mercado Central
--   A transição - Mercado da cidade
--   Vida no Mercado (entrevistas)
--   Proposta do Mercado Novo
-
-Versão em diagramação: alguns textos e créditos ainda estão sendo revisados pela
-equipe.
+[Página 3 do livro]
 
 Prefeitura
 
 [Quatro pessoas de roupa social sentadas num sofá de escritório, com gráficos
 numa tela ao fundo.]
-
-  Texto provisório da diagramação. Este é o texto de exemplo que está no arquivo
-  do livro neste momento (veio de um modelo de outro livro). Ele será trocado
-  pelo texto definitivo da equipe.
 
 A história do Mercado Central começa em março de 1900, há 119 anos, portanto,
 com um decreto que determina a criação de um centro de abastecimento para a nova
@@ -85,10 +45,6 @@ SEMISPE
 [Grupo de pessoas posando para foto numa sala de reunião, algumas sentadas e
 outras em pé, sorrindo.]
 
-  Texto provisório da diagramação. Este é o texto de exemplo que está no arquivo
-  do livro neste momento (veio de um modelo de outro livro). Ele será trocado
-  pelo texto definitivo da equipe.
-
 A história do Mercado Central começa em março de 1900, há 119 anos, portanto,
 com um decreto que determina a criação de um centro de abastecimento para a nova
 capital. Em 1929, ele foi transferido para a atual localização, onde funcionava
@@ -112,18 +68,18 @@ o campo do América, e é a data dessa inauguração, 07 de setembro de 1929, qu
 escolhemos para comemorarmos a cada ano as conquitas e o trabalho dedicado ao
 atendimento ao público e suas necessidades. Em 2019, completamos 90 anos nesse
 endereço.
+
+Sumário
 
 [Fotografia antiga em tom sépia de uma praça com árvores, um carro de boi e
 casarões ao fundo.]
+
+[Página 9 do livro]
 
 Prefácio
 
 [Cesto de camarão seco em primeiro plano e, ao fundo, prateleiras cheias de
 garrafas de licores e pimentas, numa banca do Mercado Central.]
-
-  Texto provisório da diagramação. Este é o texto de exemplo que está no arquivo
-  do livro neste momento (veio de um modelo de outro livro). Ele será trocado
-  pelo texto definitivo da equipe.
 
 Devemos muito também a todos aqueles que ao longo dos anos contribuíram, muitas
 vezes com sacrifícios, para essa história de sucesso: a velha guarda de
@@ -147,10 +103,6 @@ portanto três gerações de uma mesma família. E não somos a única.
 envelhecido, com ruas, praças, igrejas e o Mercado marcados.]
 
 Apresentação
-
-  Texto provisório da diagramação. Este é o texto de exemplo que está no arquivo
-  do livro neste momento (veio de um modelo de outro livro). Ele será trocado
-  pelo texto definitivo da equipe.
 
 Devemos muito também a todos aqueles que ao longo dos anos contribuíram, muitas
 vezes com sacrifícios, para essa história de sucesso: a velha guarda de
@@ -208,8 +160,7 @@ papel envelhecido.]
 
 Da Praça do Açougue à Praça do Mercado
 
-[Abertura do capítulo: papel envelhecido com o título “Da Praça do Açougue à
-Praça do Mercado” escrito à mão.]
+[Página 17 do livro]
 
 [Mapa antigo do Centro de São Luís, com a Praça do Açougue e o Largo do Carmo
 marcados.]
@@ -404,8 +355,7 @@ comprido do mercado ao fundo.]
 
 Novo Mercado Central
 
-[Abertura do capítulo: vista antiga em sépia do Centro de São Luís com o título
-“Novo Mercado Central”.]
+[Página 27 do livro]
 
 1940-1946
 
@@ -587,8 +537,7 @@ artesanato pendurados.]
 
 Mercado Central
 
-[Abertura do capítulo: bancas coloridas na entrada do Mercado Central, com o
-título do capítulo.]
+[Página 45 do livro]
 
 2000-2010
 
@@ -745,7 +694,7 @@ funcionamento, aguardava o momento de sua construção.
 
 A transição: Mercado da Cidade
 
-[Abertura do capítulo: fachada do Mercado da Cidade com o título do capítulo.]
+[Página 54 do livro]
 
 [Fachada do Mercado da Cidade, com faixa azul, painel colorido vazado e gramado
 com palmeiras na frente.]
@@ -794,8 +743,7 @@ reconstrução.]
 
 Vida no Mercado
 
-[Abertura do capítulo: um cesto de palha azul emoldura bancas de artesanato, com
-o título “Vida na Cidade”.]
+[Página 65 do livro]
 
 Antônio
 
@@ -875,7 +823,36 @@ quiser”.
 
 Zé Carlos
 
-Texto em elaboração pela equipe do livro.
+Delsa Lima Costa, de 82 anos, construiu uma longa trajetória de 50 anos no
+Mercado Central. A sua história no local começou quando veio do interior para
+São Luís, aos 32 anos, em busca de emprego. A entrada no mercado deu-se por meio
+de uma irmã que havia comprado uma banca, mas viajou sem pegar o recibo da
+transação. Quando o antigo dono tentou retomar o espaço, Delsa assumiu a frente,
+pagou os valores atrasados e conseguiu transferir o ponto definitivamente para o
+seu nome. Trabalhando diariamente com a venda de peixe, camarão e atapuxi, ela
+conseguiu tirar do mercado o sustento para construir a sua própria casa de
+tijolos, superando um episódio em que foi enganada ao comprar uma casa de taipa
+que havia sido pintada para parecer alvenaria.
+
+Ao comparar as diferentes fases da feira, Delsa lembra que o mercado antigo era
+mais apertado, quente e sujo, mas as vendas eram consideravelmente melhores. O
+grande atrativo de antigamente era a proximidade com a Rua Grande e as paragens
+de autocarros e carrinhas (vans), que deixavam os clientes praticamente dentro
+da feira. Sobre a estrutura do novo mercado, ela elogia as mudanças estruturais,
+destacando que o espaço atual é amplo, bonito e limpo, com os feirantes mantendo
+uma boa convivência e cuidando da higiene dos peixes para não gerar mau cheiro.
+No entanto, a principal queixa é a distância: por ser mais afastado, os clientes
+precisam “dar uma pernada”, o que reduziu muito o movimento, já que muitos
+preferem comprar nas ruas ao redor de onde era o mercado antigo.
+
+No que diz respeito ao futuro do Mercado Central e da sua própria vida, Delsa
+aponta que a melhoria essencial que não pode ser esquecida é a instalação de uma
+paragem de autocarro em frente ao novo mercado, uma promessa que ajudaria a
+recuperar a clientela. Sobre a sua rotina, ela já adapta as novas tecnologias
+com a ajuda da filha, na conta de quem recebe os pagamentos por PIX. É também
+para essa filha que Delsa planeia deixar a sua banca no futuro, afirmando que
+continuará a trabalhar com alegria até decidir parar ou “até quando Jesus
+quiser”.
 
 [Seu Zé Carlos, de camisa azul, trabalha numa peça de metal em sua banca.]
 
@@ -1130,4 +1107,4 @@ Com a conclusão da reforma definitiva, espera-se que o Mercado Central de São
 Luís se consolide como um equipamento urbano moderno, seguro e funcional, capaz
 de atender às demandas atuais sem perder sua identidade histórica. A intervenção
 deverá fortalecer o turismo cultural, impulsionar a economia local, ampliar a
-geração de emprego e renda e contribuir para a revitalização do (…)
+geração de emprego e renda e contribuir para a revitalização do.

@@ -1,6 +1,6 @@
 # A transição: Mercado da Cidade
 
-![Abertura do capítulo: fachada do Mercado da Cidade com o título do capítulo.](livro-p54-0.webp "Abertura do capítulo")
+{{pagina:54}}
 
 ![Fachada do Mercado da Cidade, com faixa azul, painel colorido vazado e gramado com palmeiras na frente.](livro-p55-0.webp "O Mercado da Cidade")
 

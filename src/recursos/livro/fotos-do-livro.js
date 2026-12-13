@@ -9,6 +9,23 @@ import { criarFolheador, PAGINAS as PAGINAS_DO_LIVRO } from './folheador-3d.js';
 
 const PAGINAS = PAGINAS_DO_LIVRO;
 
+/** Página do livro impresso em que cada capítulo começa. */
+const PAGINA_DO_CAPITULO = {
+  capa: 1,
+  prefeitura: 4,
+  semispe: 6,
+  sumario: 8,
+  prefacio: 10,
+  apresentacao: 12,
+  'linha-do-tempo': 14,
+  'da-praca-do-acougue-a-praca-do-mercado': 17,
+  'novo-mercado-central': 27,
+  'mercado-central': 45,
+  'a-transicao-mercado-da-cidade': 54,
+  'vida-no-mercado': 65,
+  'proposta-do-mercado-novo': 60,
+};
+
 export function iniciarFotosDoLivro() {
   const visualizador = criarVisualizador();
   const folheador = criarFolheador();
@@ -35,16 +52,17 @@ export function iniciarFotosDoLivro() {
       folheador?.abrir(0);
       return;
     }
-    if (evento.target.closest('[data-folheador-ampliar]')) {
-      visualizador.abrir(
-        PAGINAS.map((n) => ({
-          src: `./livro/paginas/p${String(n).padStart(2, '0')}.webp`,
-          alt: `Página ${n} do livro Mercado Central`,
-          titulo: n === 1 ? 'Capa' : `Página ${n}`,
-          credito: 'Livro Mercado Central, 1ª edição, 2026. Versão em diagramação.',
-        })),
-        Math.max(0, PAGINAS.indexOf(folheador?.paginaAtual())),
-      );
+    // página diagramada dentro do capítulo: abre o livro 3D nela
+    const pagina = evento.target.closest('[data-abrir-pagina]');
+    if (pagina && !evento.target.closest('a')) {
+      folheador?.abrir(PAGINAS.indexOf(Number(pagina.dataset.abrirPagina)));
+      return;
+    }
+    // botão do leitor: ver o capítulo atual como no livro impresso
+    if (evento.target.closest('[data-ver-impresso]')) {
+      const id = document.querySelector('[data-texto-capitulo] .leitor__titulo-capitulo')?.id;
+      const n = PAGINA_DO_CAPITULO[id?.replace(/^cap-/, '')] ?? 1;
+      folheador?.abrir(PAGINAS.indexOf(n));
     }
   });
 }

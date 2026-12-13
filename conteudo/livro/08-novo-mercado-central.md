@@ -1,6 +1,6 @@
 # Novo Mercado Central
 
-![Abertura do capítulo: vista antiga em sépia do Centro de São Luís com o título "Novo Mercado Central".](livro-p27-0.webp "Abertura do capítulo")
+{{pagina:27}}
 
 ## 1940-1946
 

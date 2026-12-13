@@ -1,6 +1,6 @@
 # Vida no Mercado
 
-![Abertura do capítulo: um cesto de palha azul emoldura bancas de artesanato, com o título "Vida na Cidade".](livro-p65-0.webp "Abertura do capítulo")
+{{pagina:65}}
 
 ## Antônio
 
@@ -28,7 +28,11 @@ No que diz respeito ao futuro do Mercado Central e da sua própria vida, Delsa a
 
 ## Zé Carlos
 
-*Texto em elaboração pela equipe do livro.*
+Delsa Lima Costa, de 82 anos, construiu uma longa trajetória de 50 anos no Mercado Central. A sua história no local começou quando veio do interior para São Luís, aos 32 anos, em busca de emprego. A entrada no mercado deu-se por meio de uma irmã que havia comprado uma banca, mas viajou sem pegar o recibo da transação. Quando o antigo dono tentou retomar o espaço, Delsa assumiu a frente, pagou os valores atrasados e conseguiu transferir o ponto definitivamente para o seu nome. Trabalhando diariamente com a venda de peixe, camarão e atapuxi, ela conseguiu tirar do mercado o sustento para construir a sua própria casa de tijolos, superando um episódio em que foi enganada ao comprar uma casa de taipa que havia sido pintada para parecer alvenaria.
+
+Ao comparar as diferentes fases da feira, Delsa lembra que o mercado antigo era mais apertado, quente e sujo, mas as vendas eram consideravelmente melhores. O grande atrativo de antigamente era a proximidade com a Rua Grande e as paragens de autocarros e carrinhas (vans), que deixavam os clientes praticamente dentro da feira. Sobre a estrutura do novo mercado, ela elogia as mudanças estruturais, destacando que o espaço atual é amplo, bonito e limpo, com os feirantes mantendo uma boa convivência e cuidando da higiene dos peixes para não gerar mau cheiro. No entanto, a principal queixa é a distância: por ser mais afastado, os clientes precisam "dar uma pernada", o que reduziu muito o movimento, já que muitos preferem comprar nas ruas ao redor de onde era o mercado antigo.
+
+No que diz respeito ao futuro do Mercado Central e da sua própria vida, Delsa aponta que a melhoria essencial que não pode ser esquecida é a instalação de uma paragem de autocarro em frente ao novo mercado, uma promessa que ajudaria a recuperar a clientela. Sobre a sua rotina, ela já adapta as novas tecnologias com a ajuda da filha, na conta de quem recebe os pagamentos por PIX. É também para essa filha que Delsa planeia deixar a sua banca no futuro, afirmando que continuará a trabalhar com alegria até decidir parar ou "até quando Jesus quiser".
 
 ![Seu Zé Carlos, de camisa azul, trabalha numa peça de metal em sua banca.](livro-p70-0.webp "Seu Zé Carlos")
 

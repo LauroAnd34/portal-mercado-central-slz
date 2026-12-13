@@ -7,6 +7,7 @@ import { marked } from 'marked';
 import metadados from '../../../conteudo/livro/livro.json';
 import { montarCapitulos } from './analisador-de-capitulos.js';
 import { escaparHtml } from '../../nucleo/dom.js';
+import { htmlDaPagina } from './paginas-vivas.js';
 
 const arquivosMarkdown = import.meta.glob('../../../conteudo/livro/*.md', {
   query: '?raw',
@@ -43,5 +44,13 @@ export const repositorioDoLivro = {
   listarCapitulos: () => capitulos,
   obterCapitulo: (id) => capitulos.find((c) => c.id === id) ?? capitulos[0],
   /** HTML do capítulo (marked já escapa o texto do Markdown). */
-  renderizarCapitulo: (capitulo) => marked.parse(capitulo.markdown),
+  /** HTML do capítulo; {{pagina:N}} vira a página diagramada do livro. */
+  renderizarCapitulo: (capitulo) =>
+    marked.parse(
+      capitulo.markdown.replace(
+        /^\{\{pagina:(\d+)\}\}$/gm,
+        (_, n) =>
+          `<div class="figura-pagina" data-abrir-pagina="${n}">${htmlDaPagina(Number(n), { capitulos }).replace(/\n\s*/g, '')}</div>`,
+      ),
+    ),
 };

@@ -154,7 +154,7 @@
 .pagina-3d--vazia {
   visibility: hidden;
 }
-.pagina-3d img {
+.pagina-3d > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -163,7 +163,7 @@
   transition: opacity 0.35s ease;
   pointer-events: none;
 }
-.pagina-3d--pronta img {
+.pagina-3d--pronta > img {
   opacity: 1;
 }
 /* carregando: anel girando sobre o papel */
@@ -331,4 +331,48 @@
 }
 :root[data-contraste='alto'] .pagina-3d {
   outline: 2px solid #ff5252;
+}
+
+/* página viva dentro do livro 3D */
+.pagina-3d .pagina-viva {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.pagina-3d:not(.pagina-3d--pronta) .pagina-viva__fundo {
+  opacity: 0;
+}
+.pagina-3d--pronta .pagina-viva__fundo {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+/* página ampliada para ler com calma */
+.folheador__zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  padding: 4.5rem 1rem 2rem;
+  background: rgb(12 9 6 / 0.96);
+  overscroll-behavior: contain;
+}
+.folheador__zoom[hidden] {
+  display: none;
+}
+.folheador__zoom-fechar {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+.folheador__zoom-pagina {
+  width: min(1400px, 170vw);
+  margin: 0 auto;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.5);
+}
+@media (min-width: 900px) {
+  .folheador__zoom-pagina {
+    width: min(1300px, 92vw);
+  }
 }

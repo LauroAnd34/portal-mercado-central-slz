@@ -234,6 +234,24 @@
               <button
                 type="button"
                 class="leitor__icone-botao"
+                data-ver-impresso
+                aria-label="Ver este capítulo como no livro impresso"
+                title="Ver como no livro impresso"
+              >
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+                  <path
+                    d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                  />
+                  <path d="M12 6v14" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="leitor__icone-botao"
                 data-marcar-rapido
                 aria-label="Marcar esta página"
               >
@@ -994,6 +1012,25 @@
             />
           </svg>
         </button>
+      </div>
+      <div class="folheador__zoom" data-folheador-zoom hidden>
+        <button
+          type="button"
+          class="botao-3d folheador__zoom-fechar"
+          data-folheador-zoom-fechar
+          aria-label="Voltar ao livro"
+        >
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <div class="folheador__zoom-pagina" data-folheador-zoom-pagina></div>
       </div>
       <p class="folheador__dica">Toque na página ou arraste para virar. Versão em diagramação.</p>
     </dialog>

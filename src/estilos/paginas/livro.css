@@ -1501,3 +1501,17 @@ body.com-gaveta {
 .leitura-paginada .figura-livro img {
   max-height: 58vh;
 }
+
+/* página diagramada do livro dentro do capítulo */
+.figura-pagina {
+  width: 100%;
+  margin: 1.5em auto;
+  cursor: zoom-in;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.18);
+  border-radius: 3px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.leitura-paginada .figura-pagina {
+  width: min(100%, 62vh);
+}

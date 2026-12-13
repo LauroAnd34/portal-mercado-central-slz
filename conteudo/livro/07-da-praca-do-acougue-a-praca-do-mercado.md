@@ -1,6 +1,6 @@
 # Da Praça do Açougue à Praça do Mercado
 
-![Abertura do capítulo: papel envelhecido com o título "Da Praça do Açougue à Praça do Mercado" escrito à mão.](livro-p17-0.webp "Abertura do capítulo")
+{{pagina:17}}
 
 ![Mapa antigo do Centro de São Luís, com a Praça do Açougue e o Largo do Carmo marcados.](livro-p18-0.webp "Praça do Açougue e Largo do Carmo no mapa do Centro")
 

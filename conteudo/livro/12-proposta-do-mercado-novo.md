@@ -8,4 +8,4 @@ A criação do Mercado Central Provisório representou uma etapa estratégica pa
 
 ![Vista aérea do Mercado Central: o grande telhado do prédio cercado pelos casarões e ruas do Centro.](livro-p52-0.webp "O Mercado Central visto do alto")
 
-Com a conclusão da reforma definitiva, espera-se que o Mercado Central de São Luís se consolide como um equipamento urbano moderno, seguro e funcional, capaz de atender às demandas atuais sem perder sua identidade histórica. A intervenção deverá fortalecer o turismo cultural, impulsionar a economia local, ampliar a geração de emprego e renda e contribuir para a revitalização do (...)
+Com a conclusão da reforma definitiva, espera-se que o Mercado Central de São Luís se consolide como um equipamento urbano moderno, seguro e funcional, capaz de atender às demandas atuais sem perder sua identidade histórica. A intervenção deverá fortalecer o turismo cultural, impulsionar a economia local, ampliar a geração de emprego e renda e contribuir para a revitalização do.

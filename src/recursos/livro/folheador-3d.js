@@ -5,10 +5,11 @@
  * Com "reduzir movimento", a troca é só um esmaecer.
  */
 import { anunciar } from '../../nucleo/anunciador.js';
+import { htmlDaPagina, urlDoFundo } from './paginas-vivas.js';
 
 // páginas exportadas da diagramação (publico/livro/paginas), na ordem do livro.
 export const PAGINAS = Array.from({ length: 81 }, (_, i) => i + 1); // páginas 1 a 81 (82 a 89 estão em branco)
-const url = (n) => `./livro/paginas/p${String(n).padStart(2, '0')}.webp`;
+const url = urlDoFundo;
 const DURACAO = 1100;
 
 /** Pares de páginas abertas: a capa sozinha à direita, depois de duas em duas. */
@@ -53,14 +54,11 @@ export function criarFolheador() {
       el.classList.add('pagina-3d--vazia');
       return el;
     }
-    const img = document.createElement('img');
-    img.alt = n === 1 ? 'Capa do livro Mercado Central' : `Página ${n} do livro`;
-    img.decoding = 'async';
-    img.draggable = false;
-    img.addEventListener('load', () => el.classList.add('pagina-3d--pronta'), { once: true });
-    img.src = url(n);
-    if (img.complete) el.classList.add('pagina-3d--pronta');
-    el.append(img);
+    // página viva: arte da diagramação + texto de verdade por cima
+    el.innerHTML = htmlDaPagina(n, { carregamento: 'eager' });
+    const img = el.querySelector('img');
+    if (!img || img.complete) el.classList.add('pagina-3d--pronta');
+    else img.addEventListener('load', () => el.classList.add('pagina-3d--pronta'), { once: true });
     return el;
   };
 
@@ -176,12 +174,38 @@ export function criarFolheador() {
     desenhar();
   };
 
+  /* Ampliar: a página atual em tamanho grande, com rolagem. O texto é texto
+     de verdade, então fica nítido em qualquer tamanho. */
+  const zoom = janela.querySelector('[data-folheador-zoom]');
+  const abrirZoom = (n) => {
+    zoom.querySelector('[data-folheador-zoom-pagina]').innerHTML = htmlDaPagina(n, {
+      carregamento: 'eager',
+    });
+    zoom.hidden = false;
+    zoom.querySelector('[data-folheador-zoom-fechar]').focus();
+  };
+  const fecharZoom = () => {
+    zoom.hidden = true;
+    janela.querySelector('[data-folheador-ampliar]')?.focus();
+  };
+  janela.querySelector('[data-folheador-ampliar]')?.addEventListener('click', () => {
+    const [esq, dir] = paginasEm(posicao);
+    abrirZoom(dir ?? esq);
+  });
+  zoom.querySelector('[data-folheador-zoom-fechar]').addEventListener('click', fecharZoom);
+  janela.addEventListener('cancel', (evento) => {
+    if (!zoom.hidden) {
+      evento.preventDefault();
+      fecharZoom();
+    }
+  });
+
   anterior.addEventListener('click', () => virar(-1));
   proxima.addEventListener('click', () => virar(1));
   barra.addEventListener('input', () => irPara(Number(barra.value)));
   janela.querySelector('[data-fechar-folheador]').addEventListener('click', () => janela.close());
   janela.addEventListener('keydown', (evento) => {
-    if (evento.target === barra) return;
+    if (evento.target === barra || !zoom.hidden) return;
     const acoes = {
       ArrowRight: () => virar(1),
       ArrowLeft: () => virar(-1),
@@ -203,6 +227,7 @@ export function criarFolheador() {
   });
   palco.addEventListener('pointerup', (evento) => {
     if (!toque) return;
+    if (evento.target.closest('a')) return (toque = null);
     const dx = evento.clientX - toque.x;
     const rapido = performance.now() - toque.t < 800;
     toque = null;
@@ -222,6 +247,7 @@ export function criarFolheador() {
       return dir ?? esq;
     },
     abrir(indicePagina = 0) {
+      zoom.hidden = true;
       janela.showModal();
       duplo = null; // força o primeiro cálculo
       const idx = Math.max(0, indicePagina);

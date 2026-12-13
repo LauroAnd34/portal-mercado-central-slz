@@ -1,6 +1,6 @@
 # Mercado Central
 
-![Abertura do capítulo: bancas coloridas na entrada do Mercado Central, com o título do capítulo.](livro-p45-0.webp "Abertura do capítulo")
+{{pagina:45}}
 
 ## 2000-2010
 

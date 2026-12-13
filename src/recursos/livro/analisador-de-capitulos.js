@@ -32,6 +32,7 @@ export function estimarMinutosDeLeitura(texto, palavrasPorMinuto = 200) {
 /** Remove a marcação Markdown, deixando só texto (para busca e voz). */
 export function markdownParaTextoSimples(markdown) {
   return String(markdown)
+    .replace(/\{\{pagina:\d+\}\}/g, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, 'Imagem: $1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`>#-]+/g, ' ')
