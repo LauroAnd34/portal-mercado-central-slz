@@ -150,8 +150,9 @@
   background-color: #dcecf5;
   background-image: url('../../imagens/azulejos/faixa-grega.webp');
 }
+/* fundo mais suave, como nos mapas ilustrados: as fotos se destacam */
 .mapa .leaflet-tile-pane {
-  filter: saturate(0.75) brightness(1.03);
+  filter: saturate(0.5) sepia(0.12) brightness(1.05) contrast(0.92);
 }
 :root[data-tema='escuro'] .mapa .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
@@ -244,13 +245,25 @@
    mapa-interativo.js): pequenas de longe, maiores de perto, sem exagero */
 .marcador--normal .marcador__foto,
 .marcador--selecionado .marcador__foto {
-  transform: scale(var(--escala-marcador, 1));
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--escala-marcador, 1));
+  transition: transform 0.35s ease;
 }
 .marcador--mercado .marcador__foto {
   transform: scale(max(1, var(--escala-marcador, 1)));
 }
 .mapa .marcador:is(:hover, :focus-visible, .marcador--destacado) .marcador__foto {
-  transform: scale(calc(var(--escala-marcador, 1) * 1.12));
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(var(--escala-marcador, 1) * 1.12));
+}
+/* sem espaço: a foto vira um pontinho até a pessoa aproximar o mapa */
+.mapa .marcador--recolhido .marcador__foto {
+  transform: translateY(18px) scale(0.3);
+}
+.mapa .marcador--recolhido .marcador__foto::after {
+  display: none;
+}
+.mapa .marcador--recolhido:is(:hover, :focus-visible) .marcador__foto {
+  transform: translateY(0) scale(calc(var(--escala-marcador, 1) * 1.05));
+  z-index: 10;
 }
 .marcador--mercado .marcador__foto {
   box-shadow:
@@ -1581,6 +1594,36 @@
 
 .mapa--arrastando {
   cursor: grabbing;
+}
+/* roteiro aberto: pontos fora dele ficam apagadinhos */
+.mapa .marcador--apagado {
+  opacity: 0.35;
+  filter: grayscale(0.85);
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+.mapa .marcador--apagado:is(:hover, :focus-visible) {
+  opacity: 0.9;
+  filter: none;
+}
+/* mini mapa no cartão do roteiro */
+.roteiro__mini {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--e-3);
+}
+.roteiro__mini-fundo {
+  fill: color-mix(in srgb, var(--cor-roteiro, #144670) 12%, #f4efe2);
+}
+:root[data-tema='escuro'] .roteiro__mini-fundo {
+  fill: #1b2a38;
+}
+:root[data-contraste='alto'] .roteiro__mini-fundo {
+  fill: #000;
+  stroke: #ff5252;
+  stroke-width: 2;
 }
 /* roteiro aberto: pontos fora dele ficam apagadinhos */
 .mapa .marcador--apagado {

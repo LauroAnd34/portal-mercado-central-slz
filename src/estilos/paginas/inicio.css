@@ -261,10 +261,10 @@
 .caminhos__topo .titulo-modulo {
   margin: 0;
 }
-.titulo-modulo--claro h2 {
+.titulo-modulo.titulo-modulo--claro h2 {
   color: #fff;
 }
-.titulo-modulo--claro .titulo-modulo__sub {
+.titulo-modulo.titulo-modulo--claro .titulo-modulo__sub {
   color: var(--faixa-3);
 }
 .caminhos__lista {
