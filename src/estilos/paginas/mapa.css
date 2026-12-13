@@ -1725,8 +1725,9 @@
 }
 .viajante-3d__tela {
   display: block;
-  width: 130px;
-  height: 130px;
+  width: 100%;
+  height: 100%;
+  transform: scale(clamp(0.7, var(--escala-marcador, 1), 1.35));
 }
 
 /* ---------- Abertura do mapa ---------- */

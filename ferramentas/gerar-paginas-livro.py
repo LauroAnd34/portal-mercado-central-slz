@@ -21,6 +21,7 @@ from PIL import Image
 
 PAGINAS = range(1, 82)  # 82 a 89 estão em branco
 LADO_PX = 1600
+SEM_JUSTIFICAR = {7}  # sumário: linhas curtas, alinhadas à esquerda
 
 # a fonte Zapfino tem ligaduras que o PDF guarda com códigos trocados
 CORRECOES = {
@@ -81,7 +82,11 @@ def main(origem):
                 x0, y0, x1, y1 = linha['bbox']
                 ultima = i == len(bloco['lines']) - 1
                 justificar = (
-                    not ultima and maior > 0 and (x1 - x0) >= maior * 0.96 and len(texto) > 25
+                    not ultima
+                    and maior > 0
+                    and (x1 - x0) >= maior * 0.96
+                    and len(texto) > 25
+                    and n not in SEM_JUSTIFICAR
                 )
                 linhas.append(
                     {

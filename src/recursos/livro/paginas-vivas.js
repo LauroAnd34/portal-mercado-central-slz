@@ -21,6 +21,10 @@ const normalizar = (t) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
+/** Só as linhas do sumário viram links para os capítulos. */
+const PAGINA_DO_SUMARIO = 7;
+const VAZIAS = new Set(['a', 'o', 'as', 'os', 'da', 'do', 'de', 'das', 'dos', 'e']);
+
 function linhaHtml(linha, capitulos) {
   const estilo = `left:${linha.x}%;top:${linha.y}%;width:${linha.w}%;line-height:${linha.h}cqw`;
   let conteudo = linha.p
@@ -39,7 +43,16 @@ function linhaHtml(linha, capitulos) {
   const alvo = capitulos?.find((c) => {
     const t = normalizar(linha.p.map((p) => p.t).join(''));
     const n = normalizar(c.titulo);
-    return t.length > 4 && (t === n || t.startsWith(n) || n.startsWith(t));
+    if (t.length <= 4) return false;
+    if (t === n || t.startsWith(n) || n.startsWith(t)) return true;
+    // o sumário do arquivo às vezes escreve o título de outro jeito
+    // ("Merca do da cidade", "Da praça açougue a Praça do Mercado")
+    const junto = (s) => s.replace(/ /g, '');
+    if (junto(t).startsWith(junto(n))) return true;
+    const palavras = (s) => s.split(' ').filter((p) => !VAZIAS.has(p));
+    const daLinha = new Set(palavras(t));
+    const doTitulo = palavras(n);
+    return doTitulo.length > 1 && doTitulo.every((p) => daLinha.has(p));
   });
   if (alvo)
     conteudo = `<a href="#cap-${alvo.id}" data-ir-capitulo="${alvo.id}" class="pv-link">${conteudo}</a>`;
@@ -53,7 +66,7 @@ export function htmlDaPagina(n, { capitulos, carregamento = 'lazy' } = {}) {
   const rotulo = n === 1 ? 'Capa do livro' : `Página ${n} do livro`;
   return `<div class="pagina-viva" data-pagina-viva="${n}" role="group" aria-label="${rotulo}">
     <img class="pagina-viva__fundo" src="${urlDoFundo(n)}" alt="${escaparHtml(dados.arte)}" loading="${carregamento}" decoding="async" draggable="false" />
-    <div class="pagina-viva__texto">${dados.linhas.map((l) => linhaHtml(l, capitulos)).join('')}</div>
+    <div class="pagina-viva__texto">${dados.linhas.map((l) => linhaHtml(l, n === PAGINA_DO_SUMARIO ? capitulos : null)).join('')}</div>
   </div>`;
 }
 

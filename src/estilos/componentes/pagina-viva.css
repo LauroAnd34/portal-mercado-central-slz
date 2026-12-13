@@ -32,6 +32,7 @@
 .pv-j > span {
   display: flex;
   justify-content: space-between;
+  column-gap: 0.26em; /* nunca cola as palavras, mesmo se a fonte for mais larga */
   white-space: pre;
 }
 .pv-j {
@@ -44,6 +45,7 @@
 .pv-j > a > span {
   display: flex;
   justify-content: space-between;
+  column-gap: 0.26em;
 }
 .pv-u {
   font-weight: 400;

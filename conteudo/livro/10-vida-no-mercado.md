@@ -1,7 +1,5 @@
 # Vida no Mercado
 
-{{pagina:65}}
-
 ## Antônio
 
 O senhor Antônio também desempenhou um papel vital na liderança da feira. Ele fez parte da administração do Mercado Central através da associação por oito anos, trabalhando em parceria com o Sr. Manequim. Numa época em que o presidente da Câmara (anterior a Mauro Fecury) ameaçou fechar a feira devido ao seu estado de degradação, o senhor Antônio assumiu a responsabilidade, reunindo 10 homens "com vergonha na cara" para revitalizar o espaço.

@@ -12,18 +12,17 @@ const PAGINAS = PAGINAS_DO_LIVRO;
 /** Página do livro impresso em que cada capítulo começa. */
 const PAGINA_DO_CAPITULO = {
   capa: 1,
-  prefeitura: 4,
-  semispe: 6,
-  sumario: 8,
-  prefacio: 10,
-  apresentacao: 12,
+  prefacio: 4,
+  sumario: 6,
+  apresentacao: 8,
+  prefeitura: 10,
+  semispe: 12,
   'linha-do-tempo': 14,
   'da-praca-do-acougue-a-praca-do-mercado': 17,
-  'novo-mercado-central': 27,
-  'mercado-central': 45,
+  'mercado-central': 26,
   'a-transicao-mercado-da-cidade': 54,
-  'vida-no-mercado': 65,
-  'proposta-do-mercado-novo': 60,
+  'vida-no-mercado': 66,
+  'proposta-do-mercado-novo': 56,
 };
 
 export function iniciarFotosDoLivro() {

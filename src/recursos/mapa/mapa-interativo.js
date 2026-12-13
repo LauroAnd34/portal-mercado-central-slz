@@ -271,17 +271,13 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     const parado = semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const minhaVez = ++vezViajante;
     import('./viajante-3d.js')
-      .then(({ criarViajante3D }) => {
-        if (minhaVez !== vezViajante) return;
-        let viajante3d;
-        try {
-          viajante3d = criarViajante3D(meioId, cor, 130);
-        } catch {
-          return; // sem WebGL: fica só a linha da rota
-        }
+      .then(({ criarViajante3D }) => criarViajante3D(meioId, cor, meioId === 'carro' ? 150 : 130))
+      .then((viajante3d) => {
+        if (minhaVez !== vezViajante) return viajante3d.destruir();
+        const lado = meioId === 'carro' ? 150 : 130;
         const icone = L.divIcon({
           className: 'viajante-3d',
-          iconSize: [130, 130],
+          iconSize: [lado, lado],
           iconAnchor: viajante3d.ancora,
           html: '',
         });
@@ -289,38 +285,62 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           icon: icone,
           interactive: false,
           keyboard: false,
-          zIndexOffset: 5000,
+          zIndexOffset: 20000,
         }).addTo(camadaRota);
+        // cresce e diminui com o zoom, como as fotos, sem sair do lugar
+        viajante3d.elemento.style.transformOrigin = `${viajante3d.ancora[0]}px ${viajante3d.ancora[1]}px`;
         marcador.getElement()?.append(viajante3d.elemento);
-        limparViajante3d = () => viajante3d.destruir();
+        /* Durante o zoom o Leaflet anima as camadas sozinho: mexer no marcador
+           nessa hora faz ele "fugir" do caminho. Então o viajante espera o
+           zoom acabar e continua exatamente de onde estava na rota. */
+        let ampliando = false;
+        const inicioZoom = () => (ampliando = true);
+        const fimZoom = () => {
+          ampliando = false;
+          ultimo = mapa.latLngToLayerPoint(marcador.getLatLng());
+        };
+        mapa.on('zoomstart', inicioZoom);
+        mapa.on('zoomend', fimZoom);
+        limparViajante3d = () => {
+          mapa.off('zoomstart', inicioZoom);
+          mapa.off('zoomend', fimZoom);
+          viajante3d.destruir();
+        };
         /* Ritmo calmo: 12 s em rotas curtas, até 30 s nas longas; a pé é
            mais devagar que de carro. Sai e chega suavemente. */
         const duracao = Math.min(30000, Math.max(12000, 9000 + total * 4)) * (RITMO[meioId] ?? 1);
         const pausa = 1800;
-        let inicio = 0;
+        let decorrido = 0;
         let anterior = 0;
         let ultimo = mapa.latLngToLayerPoint(pontos[0]);
         const passo = (agora) => {
-          if (!inicio) inicio = anterior = agora;
+          if (!anterior) anterior = agora;
           const dt = Math.min(0.05, (agora - anterior) / 1000);
           anterior = agora;
           if (parado) {
             viajante3d.atualizar(dt, 0, 1, false);
             return;
           }
-          const decorrido = (agora - inicio) % (duracao + pausa);
+          if (ampliando) {
+            // segue animando no lugar, sem avançar na rota
+            viajante3d.atualizar(dt, 0, 0, false);
+            animacaoViajante = requestAnimationFrame(passo);
+            return;
+          }
+          decorrido = (decorrido + dt * 1000) % (duracao + pausa);
           const fracao = Math.min(1, decorrido / duracao);
           const suave = fracao < 0.5 ? 2 * fracao * fracao : 1 - (-2 * fracao + 2) ** 2 / 2;
           const aqui = posicaoEm(suave);
           marcador.setLatLng(aqui);
           const ponto = mapa.latLngToLayerPoint(aqui);
+          if (decorrido < dt * 1000 * 1.5) ultimo = ponto; // recomeçou
           viajante3d.atualizar(dt, ponto.x - ultimo.x, ponto.y - ultimo.y, fracao < 1);
           ultimo = ponto;
           animacaoViajante = requestAnimationFrame(passo);
         };
         animacaoViajante = requestAnimationFrame(passo);
       })
-      .catch(() => {});
+      .catch(() => {}); // sem WebGL: fica só a linha da rota
   };
 
   /* Com um roteiro aberto, os pontos que não fazem parte dele (inclusive o

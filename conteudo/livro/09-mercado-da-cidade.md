@@ -25,5 +25,3 @@ O projeto contempla três pavimentos, capacidade para 285 feirantes, novos espa�
 ![Autoridades e convidados reunidos em volta de um púlpito na cerimônia.](livro-p62-0.webp "Cerimônia da ordem de serviço")
 
 ![Autoridades com capacete de obra acionam o botão que marca o início da reconstrução.](livro-p63-0.webp "Início simbólico das obras")
-
-![Cestos de palha, potes de barro e artesanato numa banca.](livro-p64-0.webp "Artesanato no mercado")

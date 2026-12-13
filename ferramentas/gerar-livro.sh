@@ -36,8 +36,24 @@ for nome in sorted(os.listdir(origem)):
         n = int(m.group(1))
         arquivo = f'pagina-{n:02d}.jpg'
         if doc and not os.path.exists(os.path.join(tmp, arquivo)):
-            pix = doc[n - 1].get_pixmap(matrix=pymupdf.Matrix(1.3, 1.3), colorspace=pymupdf.csRGB)
-            pix.save(os.path.join(tmp, arquivo), jpg_quality=78)
+            fundo = f'publico/livro/paginas/p{n:02d}.webp'
+            if os.path.exists(fundo):
+                # fundo nítido do site + só o texto da página do PDF por cima
+                import io
+                from PIL import Image
+                pagina = doc[n - 1]
+                pagina.add_redact_annot(pagina.rect)
+                pagina.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE,
+                                        graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                                        text=pymupdf.PDF_REDACT_TEXT_NONE)
+                base = Image.open(fundo).convert('RGBA')
+                e = base.width / pagina.rect.width
+                pix = pagina.get_pixmap(matrix=pymupdf.Matrix(e, e), alpha=True)
+                base.alpha_composite(Image.open(io.BytesIO(pix.tobytes('png'))).resize(base.size))
+                base.convert('RGB').resize((1070, 1070)).save(os.path.join(tmp, arquivo), quality=80)
+            else:
+                pix = doc[n - 1].get_pixmap(matrix=pymupdf.Matrix(1.3, 1.3), colorspace=pymupdf.csRGB)
+                pix.save(os.path.join(tmp, arquivo), jpg_quality=78)
         return f'![Página {n} do livro]({arquivo})' if doc else ''
     texto = re.sub(r'^\{\{pagina:(\d+)\}\}$', trocar, texto, flags=re.M)
     open(os.path.join(tmp, nome), 'w', encoding='utf-8').write(texto)
