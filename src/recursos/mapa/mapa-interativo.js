@@ -8,7 +8,7 @@ import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
 import { miniatura } from '../../dados/fotos-mapa.js';
 import { MEIOS } from './meios-de-transporte.js';
-import { desenharViajante as htmlDoViajante, RITMO } from './viajantes.js';
+import { RITMO } from './viajantes.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
 const caminhoAte = (mercado, ponto) =>
@@ -30,7 +30,7 @@ const ATRIBUICAO =
 export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoSelecionar }) {
   const mapa = L.map(elemento, {
     center: mercado.coordenadas,
-    zoom: 13,
+    zoom: 16,
     minZoom: 10,
     maxZoom: 19,
     zoomControl: false,
@@ -103,6 +103,52 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   );
   fundo.on('tileerror', () => elemento.classList.add('mapa--sem-fundo'));
   fundo.on('tileload', () => elemento.classList.remove('mapa--sem-fundo'));
+
+  /* ---------- Satélite (Esri World Imagery, gratuito com atribuição) ---------- */
+  const satelite = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {
+      attribution: 'Imagens de satélite &copy; Esri, Maxar, Earthstar Geographics',
+      maxZoom: 19,
+      maxNativeZoom: 18,
+    },
+  );
+  const nomesDasRuas = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, maxNativeZoom: 18, pane: 'overlayPane', opacity: 0.9 },
+  );
+  const ControleCamada = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd() {
+      const botao = L.DomUtil.create('button', 'mapa__camada');
+      botao.type = 'button';
+      const atualizar = () => {
+        const sat = mapa.hasLayer(satelite);
+        botao.setAttribute('aria-pressed', String(sat));
+        botao.innerHTML = sat
+          ? '<span class="mapa__camada-miniatura mapa__camada-miniatura--mapa" aria-hidden="true"></span><span>Mapa</span>'
+          : '<span class="mapa__camada-miniatura mapa__camada-miniatura--satelite" aria-hidden="true"></span><span>Satélite</span>';
+        botao.setAttribute('aria-label', sat ? 'Ver o mapa de ruas' : 'Ver imagem de satélite');
+        elemento.classList.toggle('mapa--satelite', sat);
+      };
+      L.DomEvent.disableClickPropagation(botao);
+      L.DomEvent.on(botao, 'click', () => {
+        if (mapa.hasLayer(satelite)) {
+          satelite.remove();
+          nomesDasRuas.remove();
+          fundo.addTo(mapa);
+        } else {
+          fundo.remove();
+          satelite.addTo(mapa);
+          nomesDasRuas.addTo(mapa);
+        }
+        atualizar();
+      });
+      atualizar();
+      return botao;
+    },
+  });
+  new ControleCamada().addTo(mapa);
 
   /* ---------- Fotos dos pontos crescem com o zoom ----------
    * zoom 11 → 55%, 14 → 100%, 18 → 160% (limite, para não cobrir o mapa). */
@@ -194,7 +240,14 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
    * Pessoa a pé, bicicleta, moto ou carro, conforme o meio escolhido.
    * Com "reduzir movimento", fica parado no meio do caminho. */
   let animacaoViajante = 0;
-  const pararViajante = () => cancelAnimationFrame(animacaoViajante);
+  let vezViajante = 0;
+  let limparViajante3d = () => {};
+  const pararViajante = () => {
+    cancelAnimationFrame(animacaoViajante);
+    vezViajante++;
+    limparViajante3d();
+    limparViajante3d = () => {};
+  };
   const desenharViajante = (coordenadas, meioId, cor) => {
     pararViajante();
     const meio = MEIOS.find((m) => m.id === meioId);
@@ -215,65 +268,59 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         pontos[i - 1].lng + (pontos[i].lng - pontos[i - 1].lng) * t,
       );
     };
-    const html = htmlDoViajante(meioId);
-    if (!html) return;
-    const clara = `color-mix(in srgb, ${cor} 55%, #ffffff)`;
-    const viajante = L.marker(pontos[0], {
-      icon: L.divIcon({
-        className: 'viajante',
-        iconSize: [80, 80],
-        iconAnchor: [40, 70],
-        html: `<span class="viajante__vira" style="--cor-viajante:${cor};--cor-viajante-clara:${clara}">${html}</span>`,
-      }),
-      interactive: false,
-      keyboard: false,
-      zIndexOffset: 5000,
-    }).addTo(camadaRota);
-    // rastro: o trecho já percorrido fica mais forte
-    const rastro = L.polyline([pontos[0]], {
-      color: cor,
-      weight: 8,
-      opacity: 0.55,
-      lineCap: 'round',
-      interactive: false,
-    }).addTo(camadaRota);
-    const elemento = () => viajante.getElement()?.querySelector('.viajante__vira');
-    if (semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      viajante.setLatLng(posicaoEm(0.5));
-      elemento()?.classList.add('viajante--parado');
-      return;
-    }
-    /* Ritmo calmo, para dar tempo de acompanhar: 12 s em rotas curtas, até
-       30 s nas longas; quem anda a pé vai mais devagar que o carro. */
-    const duracao = Math.min(30000, Math.max(12000, 9000 + total * 4)) * (RITMO[meioId] ?? 1);
-    const pausa = 1800;
-    let inicio = 0;
-    let ultimo = pontos[0];
-    let olhandoEsquerda = null;
-    const passo = (agora) => {
-      if (!inicio) inicio = agora;
-      const decorrido = (agora - inicio) % (duracao + pausa);
-      const fracao = Math.min(1, decorrido / duracao);
-      // suaviza a saída e a chegada
-      const suave = fracao < 0.5 ? 2 * fracao * fracao : 1 - (-2 * fracao + 2) ** 2 / 2;
-      const aqui = posicaoEm(suave);
-      viajante.setLatLng(aqui);
-      if (decorrido < 40) rastro.setLatLngs([pontos[0]]);
-      else if (fracao < 1) rastro.addLatLng(aqui);
-      // vira o bonequinho para o lado em que está indo
-      const dx = mapa.latLngToLayerPoint(aqui).x - mapa.latLngToLayerPoint(ultimo).x;
-      if (Math.abs(dx) > 0.6) {
-        const esquerda = dx < 0;
-        if (esquerda !== olhandoEsquerda) {
-          olhandoEsquerda = esquerda;
-          elemento()?.classList.toggle('viajante--esquerda', esquerda);
+    const parado = semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const minhaVez = ++vezViajante;
+    import('./viajante-3d.js')
+      .then(({ criarViajante3D }) => {
+        if (minhaVez !== vezViajante) return;
+        let viajante3d;
+        try {
+          viajante3d = criarViajante3D(meioId, cor, 130);
+        } catch {
+          return; // sem WebGL: fica só a linha da rota
         }
-      }
-      elemento()?.classList.toggle('viajante--parado', fracao >= 1);
-      ultimo = aqui;
-      animacaoViajante = requestAnimationFrame(passo);
-    };
-    animacaoViajante = requestAnimationFrame(passo);
+        const icone = L.divIcon({
+          className: 'viajante-3d',
+          iconSize: [130, 130],
+          iconAnchor: viajante3d.ancora,
+          html: '',
+        });
+        const marcador = L.marker(parado ? posicaoEm(0.5) : pontos[0], {
+          icon: icone,
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: 5000,
+        }).addTo(camadaRota);
+        marcador.getElement()?.append(viajante3d.elemento);
+        limparViajante3d = () => viajante3d.destruir();
+        /* Ritmo calmo: 12 s em rotas curtas, até 30 s nas longas; a pé é
+           mais devagar que de carro. Sai e chega suavemente. */
+        const duracao = Math.min(30000, Math.max(12000, 9000 + total * 4)) * (RITMO[meioId] ?? 1);
+        const pausa = 1800;
+        let inicio = 0;
+        let anterior = 0;
+        let ultimo = mapa.latLngToLayerPoint(pontos[0]);
+        const passo = (agora) => {
+          if (!inicio) inicio = anterior = agora;
+          const dt = Math.min(0.05, (agora - anterior) / 1000);
+          anterior = agora;
+          if (parado) {
+            viajante3d.atualizar(dt, 0, 1, false);
+            return;
+          }
+          const decorrido = (agora - inicio) % (duracao + pausa);
+          const fracao = Math.min(1, decorrido / duracao);
+          const suave = fracao < 0.5 ? 2 * fracao * fracao : 1 - (-2 * fracao + 2) ** 2 / 2;
+          const aqui = posicaoEm(suave);
+          marcador.setLatLng(aqui);
+          const ponto = mapa.latLngToLayerPoint(aqui);
+          viajante3d.atualizar(dt, ponto.x - ultimo.x, ponto.y - ultimo.y, fracao < 1);
+          ultimo = ponto;
+          animacaoViajante = requestAnimationFrame(passo);
+        };
+        animacaoViajante = requestAnimationFrame(passo);
+      })
+      .catch(() => {});
   };
 
   /* Com um roteiro aberto, os pontos que não fazem parte dele (inclusive o
@@ -364,13 +411,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         lineJoin: 'round',
         className: 'mapa__rota',
       }).addTo(camadaRota);
-      L.polyline(coordenadas, {
-        color: '#ffffff',
-        weight: 3,
-        opacity: 0.9,
-        interactive: false,
-        className: 'mapa__rota-fluxo',
-      }).addTo(camadaRota);
       if (rotulo && coordenadas.length > 1) {
         const meio = coordenadas[Math.floor(coordenadas.length / 2)];
         L.tooltip({
@@ -431,6 +471,42 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         },
       });
       new Controle().addTo(mapa);
+    },
+    /**
+     * Abertura do mapa: a cidade vista de longe; o mapa se aproxima do
+     * Mercado enquanto as linhas saem dele até cada lugar e as fotos aparecem.
+     * Qualquer toque, tecla ou rolagem pula a abertura.
+     */
+    introducao({ aoTerminar } = {}) {
+      const parado = semAnimacao() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (parado) return aoTerminar?.();
+      elemento.classList.add('mapa--abertura');
+      mapa.stop();
+      mapa.setView(mercado.coordenadas, 12, { reset: true });
+      // cada linha e cada foto entram em sequência, das mais perto às mais longe
+      const ordem = [...marcadores.values()].sort(
+        (a, b) => a.ponto.distanciaKm - b.ponto.distanciaKm,
+      );
+      ordem.forEach(({ marcador }, i) => {
+        const el = marcador.getElement();
+        if (el) el.style.setProperty('--atraso', `${0.9 + i * 0.12}s`);
+      });
+      elemento.querySelectorAll('.mapa__raio').forEach((linha, i) => {
+        const comprimento = linha.getTotalLength?.() ?? 400;
+        linha.style.setProperty('--comprimento', comprimento);
+        linha.style.setProperty('--atraso', `${0.6 + i * 0.12}s`);
+      });
+      const temporizador = setTimeout(
+        () => mapa.flyTo(mercado.coordenadas, 14.5, { duration: 5, easeLinearity: 0.2 }),
+        700,
+      );
+      const terminar = () => {
+        clearTimeout(temporizador);
+        elemento.classList.remove('mapa--abertura');
+        aoTerminar?.();
+      };
+      setTimeout(terminar, 7000);
+      return terminar;
     },
     centralizarNoMercado() {
       mapa.setView(mercado.coordenadas, 16);
@@ -553,7 +629,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   };
 
   desenharRaios();
-  mapa.setView(mercado.coordenadas, 16);
+  mapa.setView(mercado.coordenadas, 16, { animate: false });
   ajustarPeloZoom();
   api.adicionarBotaoTelaCheia();
   // botão único no mapa para voltar a ver tudo (ilha inteira com o Mercado)

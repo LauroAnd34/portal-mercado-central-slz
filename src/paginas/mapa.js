@@ -411,6 +411,30 @@ atualizarLista();
 const doEndereco = location.hash.slice(1);
 if (doEndereco && (doEndereco === MERCADO_CENTRAL.id || pontos.some((p) => p.id === doEndereco)))
   selecionar(doEndereco, { origem: 'endereco' });
+else if (mapa && !estado.modoChegar) iniciarAbertura();
+
+/* Abertura: o mapa nasce de longe e se aproxima do Mercado, com as linhas
+   saindo dele até cada lugar. Um toque (ou tecla) começa a explorar. */
+function iniciarAbertura() {
+  const capa = document.createElement('button');
+  capa.type = 'button';
+  capa.className = 'mapa__abertura';
+  capa.innerHTML =
+    '<span class="mapa__abertura-titulo">Do Mercado para São Luís</span><span class="mapa__abertura-dica">Toque para explorar o mapa</span>';
+  el.mapa.parentElement.append(capa);
+  let terminarAnimacao = () => {};
+  const sair = () => {
+    if (capa.classList.contains('mapa__abertura--saindo')) return;
+    terminarAnimacao();
+    capa.classList.add('mapa__abertura--saindo');
+    setTimeout(() => capa.remove(), 500);
+  };
+  terminarAnimacao = mapa.introducao({ aoTerminar: () => {} }) ?? (() => {});
+  capa.addEventListener('click', sair);
+  capa.addEventListener('wheel', sair, { passive: true });
+  capa.addEventListener('touchstart', sair, { passive: true });
+  document.addEventListener('keydown', sair, { once: true });
+}
 window.addEventListener('resize', () => mapa?.redimensionar());
 // link com #ponto aberto com a página já carregada (ex.: vindo de outro link da página)
 window.addEventListener('hashchange', () => {
