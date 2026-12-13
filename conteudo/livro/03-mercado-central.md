@@ -53,5 +53,3 @@ Em 2023, esse silêncio foi interrompido. Uma decisão judicial determinou que o
 Foi então que, em 2024, o movimento começou, mas não ainda no prédio histórico. Licitou-se e contratou-se a estrutura provisória que abrigaria os feirantes durante a obra (Diário Oficial do Município, julho de 2024), e o novo mercado passou a ser anunciado nas redes sociais. Ao fim daquele ano, os galpões do provisório já eram projetados e mostrados como sinal de que algo, enfim, se movia (dezembro de 2024).
 
 Assim se fecharam esses quatro anos: com a sentença dada, os feirantes ouvidos e o provisório em projeção, enquanto o edifício do Mercado Central, ainda em funcionamento, aguardava o momento de sua construção.
-
-![Vista aérea do Mercado Central: o grande telhado do prédio cercado pelos casarões e ruas do Centro.](livro-p52-0.webp "O Mercado Central visto do alto")

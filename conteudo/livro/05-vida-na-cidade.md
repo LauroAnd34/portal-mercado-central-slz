@@ -1,4 +1,4 @@
-# Vida na Cidade
+# Vida no Mercado
 
 ![Abertura do capítulo: um cesto de palha azul emoldura bancas de artesanato, com o título "Vida na Cidade".](livro-p65-0.webp "Abertura do capítulo")
 
