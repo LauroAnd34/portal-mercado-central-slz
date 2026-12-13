@@ -181,10 +181,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       const { ponto, categoria } = marcadores.get(id);
       L.polyline(caminhoAte(mercado, ponto), {
         color: categoria.cor,
-        weight: 2.5,
-        opacity: 0.4,
-        dashArray: '1 7',
-        lineCap: 'round',
+        weight: 3,
+        opacity: 0.55,
         lineJoin: 'round',
         interactive: false,
         className: 'mapa__raio',
@@ -293,92 +291,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     if (el?.classList.contains('marcador')) apagarForaDoRoteiro(idsDoRoteiro);
   });
 
-  /* ---------- Fotos sem ficar uma em cima da outra ----------
-   * Como nos mapas ilustrados: cada foto procura um lugar livre perto do seu
-   * ponto (com uma linha fina ligando os dois). Se não couber, vira um
-   * pontinho; aproximando o mapa, ela volta a aparecer. */
-  const camadaLigacoes = L.layerGroup().addTo(mapa);
-  const arrumarMarcadores = () => {
-    camadaLigacoes.clearLayers();
-    const escala = parseFloat(elemento.style.getPropertyValue('--escala-marcador')) || 1;
-    const lado = 48 * escala + 10;
-    const ocupados = [];
-    const cabe = (x, y, l) =>
-      ocupados.every(
-        (o) => Math.abs(o.x - x) >= (o.l + l) / 2 || Math.abs(o.y - y) >= (o.l + l) / 2,
-      );
-    // o Mercado fica sempre no lugar
-    const pm = mapa.latLngToContainerPoint(mercado.coordenadas);
-    ocupados.push({
-      x: pm.x,
-      y: pm.y - 33 * Math.max(1, escala),
-      l: 66 * Math.max(1, escala) + 10,
-    });
-    const lista = [...marcadores.values()]
-      .filter(({ marcador }) => mapa.hasLayer(marcador))
-      .sort(
-        (a, b) =>
-          (b.ponto.id === selecionadoId) - (a.ponto.id === selecionadoId) ||
-          (b.ponto.destaque ? 1 : 0) - (a.ponto.destaque ? 1 : 0) ||
-          a.ponto.distanciaKm - b.ponto.distanciaKm,
-      );
-    const tamanho = mapa.getSize();
-    for (const { marcador, ponto, categoria } of lista) {
-      const el = marcador.getElement();
-      if (!el) continue;
-      const p = mapa.latLngToContainerPoint(ponto.coordenadas);
-      const centro = { x: p.x, y: p.y - (lado - 10) / 2 - 5 };
-      // fora da tela: não disputa espaço
-      if (p.x < -80 || p.y < -80 || p.x > tamanho.x + 80 || p.y > tamanho.y + 80) {
-        el.style.setProperty('--dx', '0px');
-        el.style.setProperty('--dy', '0px');
-        el.classList.remove('marcador--recolhido');
-        continue;
-      }
-      let escolhido = cabe(centro.x, centro.y, lado) ? { x: 0, y: 0 } : null;
-      const fixo = ponto.id === selecionadoId;
-      for (let anel = 1; !escolhido && !fixo && anel <= 2; anel++) {
-        for (let k = 0; k < 8 && !escolhido; k++) {
-          const ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
-          const dx = Math.cos(ang) * lado * anel * 1.05;
-          const dy = Math.sin(ang) * lado * anel * 1.05;
-          if (cabe(centro.x + dx, centro.y + dy, lado)) escolhido = { x: dx, y: dy };
-        }
-      }
-      if (!escolhido && fixo) escolhido = { x: 0, y: 0 };
-      if (escolhido) {
-        ocupados.push({ x: centro.x + escolhido.x, y: centro.y + escolhido.y, l: lado });
-        el.classList.remove('marcador--recolhido');
-        el.style.setProperty('--dx', `${escolhido.x.toFixed(1)}px`);
-        el.style.setProperty('--dy', `${escolhido.y.toFixed(1)}px`);
-        if (escolhido.x || escolhido.y) {
-          const ponta = mapa.containerPointToLatLng([p.x + escolhido.x, p.y + escolhido.y]);
-          L.polyline([ponto.coordenadas, ponta], {
-            color: categoria.cor,
-            weight: 2,
-            opacity: 0.9,
-            interactive: false,
-            className: 'mapa__ligacao',
-          }).addTo(camadaLigacoes);
-          L.circleMarker(ponto.coordenadas, {
-            radius: 4,
-            color: '#ffffff',
-            weight: 2,
-            fillColor: categoria.cor,
-            fillOpacity: 1,
-            interactive: false,
-          }).addTo(camadaLigacoes);
-        }
-      } else {
-        el.classList.add('marcador--recolhido');
-        el.style.setProperty('--dx', '0px');
-        el.style.setProperty('--dy', '0px');
-      }
-    }
-  };
-  mapa.on('zoomend moveend', () => requestAnimationFrame(arrumarMarcadores));
-  mapa.whenReady(() => setTimeout(arrumarMarcadores, 50));
-
   const api = {
     mapa,
     /** Mostra só os pontos com estes ids. */
@@ -389,7 +301,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         else marcador.remove();
       }
       desenharRaios();
-      requestAnimationFrame(arrumarMarcadores);
     },
     /** Destaca um ponto (ou o Mercado) e centraliza a vista. */
     selecionar(id, { mover = true } = {}) {
@@ -417,7 +328,6 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       marcador.setIcon(criarIconeDeCategoria(categoria, { selecionado: true, imagem }));
       rotularMarcador(marcador, `${ponto.nome} (${categoria.nome}), selecionado`);
       desenharRaios();
-      requestAnimationFrame(arrumarMarcadores);
       // linha destacada Mercado → ponto, até a rota real chegar
       const caminho = caminhoAte(mercado, ponto);
       L.polyline(caminho, { color: '#ffffff', weight: 9, opacity: 0.9, lineJoin: 'round' }).addTo(

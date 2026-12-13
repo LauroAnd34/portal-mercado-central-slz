@@ -150,9 +150,8 @@
   background-color: #dcecf5;
   background-image: url('../../imagens/azulejos/faixa-grega.webp');
 }
-/* fundo mais suave, como nos mapas ilustrados: as fotos se destacam */
 .mapa .leaflet-tile-pane {
-  filter: saturate(0.5) sepia(0.12) brightness(1.05) contrast(0.92);
+  filter: saturate(0.75) brightness(1.03);
 }
 :root[data-tema='escuro'] .mapa .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
@@ -245,25 +244,13 @@
    mapa-interativo.js): pequenas de longe, maiores de perto, sem exagero */
 .marcador--normal .marcador__foto,
 .marcador--selecionado .marcador__foto {
-  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--escala-marcador, 1));
-  transition: transform 0.35s ease;
+  transform: scale(var(--escala-marcador, 1));
 }
 .marcador--mercado .marcador__foto {
   transform: scale(max(1, var(--escala-marcador, 1)));
 }
 .mapa .marcador:is(:hover, :focus-visible, .marcador--destacado) .marcador__foto {
-  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(var(--escala-marcador, 1) * 1.12));
-}
-/* sem espaço: a foto vira um pontinho até a pessoa aproximar o mapa */
-.mapa .marcador--recolhido .marcador__foto {
-  transform: translateY(18px) scale(0.3);
-}
-.mapa .marcador--recolhido .marcador__foto::after {
-  display: none;
-}
-.mapa .marcador--recolhido:is(:hover, :focus-visible) .marcador__foto {
-  transform: translateY(0) scale(calc(var(--escala-marcador, 1) * 1.05));
-  z-index: 10;
+  transform: scale(calc(var(--escala-marcador, 1) * 1.12));
 }
 .marcador--mercado .marcador__foto {
   box-shadow:
