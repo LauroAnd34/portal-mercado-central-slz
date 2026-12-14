@@ -376,3 +376,9 @@
     width: min(1300px, 92vw);
   }
 }
+
+/* celular: uma página por vez, deslizando; a que sai some na borda */
+.folheador__livro:not(.folheador__livro--duplo) {
+  overflow: hidden;
+  border-radius: 4px;
+}

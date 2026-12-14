@@ -118,6 +118,41 @@ export function criarFolheador() {
     livro.classList.toggle('folheador__livro--duplo', duplo);
   };
 
+  /** Celular: uma página por vez, deslizando para o lado (como num leitor
+      digital). A página nova só entra depois de a imagem estar pronta, para
+      nunca aparecer em branco. */
+  const deslizar = async (destino, passo) => {
+    virando = true;
+    const atual = livro.querySelector('.pagina-3d');
+    const nova = pagina(PAGINAS[destino], 'direita');
+    const img = nova.querySelector('img');
+    nova.style.transform = `translateX(${passo > 0 ? 105 : -105}%)`;
+    livro.append(nova);
+    try {
+      await Promise.race([img?.decode(), new Promise((r) => setTimeout(r, 1500))]);
+    } catch {
+      /* segue mesmo assim */
+    }
+    nova.classList.add('pagina-3d--pronta');
+    const tempo = { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' };
+    const sai = atual?.animate(
+      [{ transform: 'translateX(0)' }, { transform: `translateX(${passo > 0 ? -105 : 105}%)` }],
+      tempo,
+    );
+    const entra = nova.animate(
+      [{ transform: nova.style.transform }, { transform: 'translateX(0)' }],
+      tempo,
+    );
+    await Promise.all([sai?.finished, entra.finished].filter(Boolean)).catch(() => {});
+    atual?.remove();
+    nova.style.transform = '';
+    entra.cancel();
+    posicao = destino;
+    atualizarControles();
+    virando = false;
+    anunciar(contador.textContent);
+  };
+
   /** Vira uma folha para frente (+1) ou para trás (-1), com animação 3D. */
   const virar = (passo) => {
     const destino = posicao + passo;
@@ -131,6 +166,7 @@ export function criarFolheador() {
       }, 180);
       return;
     }
+    if (!duplo) return deslizar(destino, passo);
     virando = true;
     const [esqAtual, dirAtual] = paginasEm(posicao);
     const [esqNova, dirNova] = paginasEm(destino);
@@ -239,7 +275,9 @@ export function criarFolheador() {
     if (Math.abs(dx) > 8) return;
     const caixa = livro.getBoundingClientRect();
     if (evento.clientX < caixa.left || evento.clientX > caixa.right) return;
-    virar(evento.clientX > caixa.left + caixa.width / 2 || !duplo ? 1 : -1);
+    // duas páginas: metade direita avança. Uma página: o terço esquerdo volta.
+    const corte = duplo ? caixa.width / 2 : caixa.width / 3;
+    virar(evento.clientX > caixa.left + corte ? 1 : -1);
   });
 
   new ResizeObserver(() => janela.open && medir()).observe(palco);
