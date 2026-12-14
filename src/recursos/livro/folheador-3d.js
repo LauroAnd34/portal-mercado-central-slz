@@ -54,8 +54,8 @@ export function criarFolheador() {
       el.classList.add('pagina-3d--vazia');
       return el;
     }
-    // página viva: arte da diagramação + texto de verdade por cima
-    el.innerHTML = htmlDaPagina(n, { carregamento: 'eager' });
+    // só a imagem da página (leve para virar); o texto selecionável fica no "ampliar"
+    el.innerHTML = htmlDaPagina(n, { carregamento: 'eager', texto: false });
     const img = el.querySelector('img');
     if (!img || img.complete) el.classList.add('pagina-3d--pronta');
     else img.addEventListener('load', () => el.classList.add('pagina-3d--pronta'), { once: true });
@@ -102,7 +102,8 @@ export function criarFolheador() {
     const largura = palco.clientWidth;
     const altura = palco.clientHeight;
     const novoDuplo = largura >= 820 && largura / altura > 1.25;
-    if (novoDuplo !== duplo) {
+    // no meio de uma virada não troca o modo (evita voltar de página)
+    if (novoDuplo !== duplo && !virando) {
       // mantém a página que a pessoa estava vendo
       const atual = paginasEm(posicao).find((n) => n !== null && n !== undefined);
       duplo = novoDuplo;
@@ -222,7 +223,10 @@ export function criarFolheador() {
 
   // tocar na metade direita vira para frente; na esquerda, para trás. Arrastar também.
   let toque = null;
+  let abertoEm = 0;
   palco.addEventListener('pointerdown', (evento) => {
+    // ignora o toque que abriu o livro (às vezes ele "vaza" para cá)
+    if (performance.now() - abertoEm < 450) return;
     toque = { x: evento.clientX, t: performance.now() };
   });
   palco.addEventListener('pointerup', (evento) => {
@@ -247,6 +251,9 @@ export function criarFolheador() {
       return dir ?? esq;
     },
     abrir(indicePagina = 0) {
+      abertoEm = performance.now();
+      toque = null;
+      virando = false;
       zoom.hidden = true;
       janela.showModal();
       duplo = null; // força o primeiro cálculo

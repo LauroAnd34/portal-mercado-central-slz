@@ -1,9 +1,9 @@
 /**
- * "Páginas vivas": a página do livro do jeito que foi diagramada, mas com o
- * texto de verdade por cima da arte (gerado por ferramentas/gerar-paginas-livro.py).
- * O texto pode ser selecionado, buscado, ampliado sem borrar e lido por leitor
- * de tela. Os títulos em letra cursiva ficam na arte, com o texto invisível
- * por cima (para seleção e leitores de tela).
+ * "Páginas vivas": a imagem da página exatamente como foi diagramada (com a
+ * fonte do livro) e, por cima, o texto de verdade numa camada invisível, na
+ * mesma posição: dá para selecionar, buscar e o leitor de tela lê. No sumário,
+ * cada linha é um link para o capítulo. Gerado por ferramentas/gerar-paginas-livro.py,
+ * melhorar-fundos.py e compor-paginas.py.
  */
 import paginas from '../../dados/paginas-do-livro.json';
 import { escaparHtml } from '../../nucleo/dom.js';
@@ -60,13 +60,13 @@ function linhaHtml(linha, capitulos) {
 }
 
 /** HTML de uma página (n = número da página no livro). */
-export function htmlDaPagina(n, { capitulos, carregamento = 'lazy' } = {}) {
+export function htmlDaPagina(n, { capitulos, carregamento = 'lazy', texto = true } = {}) {
   const dados = paginas[n];
   if (!dados) return '';
   const rotulo = n === 1 ? 'Capa do livro' : `Página ${n} do livro`;
   return `<div class="pagina-viva" data-pagina-viva="${n}" role="group" aria-label="${rotulo}">
     <img class="pagina-viva__fundo" src="${urlDoFundo(n)}" alt="${escaparHtml(dados.arte)}" loading="${carregamento}" decoding="async" draggable="false" />
-    <div class="pagina-viva__texto">${dados.linhas.map((l) => linhaHtml(l, n === PAGINA_DO_SUMARIO ? capitulos : null)).join('')}</div>
+    ${texto ? `<div class="pagina-viva__texto">${dados.linhas.map((l) => linhaHtml(l, n === PAGINA_DO_SUMARIO ? capitulos : null)).join('')}</div>` : ''}
   </div>`;
 }
 

@@ -1,4 +1,5 @@
-/* Página do livro com a arte da diagramação e o texto de verdade por cima */
+/* Página do livro: a imagem igual à diagramação e o texto de verdade numa
+   camada invisível por cima (seleção, busca, leitor de tela, links do sumário) */
 .pagina-viva {
   position: relative;
   width: 100%;
@@ -79,4 +80,26 @@
 }
 :root[data-contraste='alto'] .pagina-viva {
   outline: 2px solid #ff5252;
+}
+
+/* o texto que se vê é o da imagem; a camada de texto é só para seleção e acesso */
+.pagina-viva__texto,
+.pagina-viva__texto * {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+}
+.pagina-viva__texto ::selection {
+  background: rgb(26 115 232 / 0.3);
+}
+.pv-link {
+  border-radius: 3px;
+}
+.pv-link:hover {
+  background: rgb(190 213 74 / 0.28);
+}
+.pv-link:focus-visible {
+  outline: 3px solid #144670;
+  outline-offset: 2px;
+  background: rgb(250 234 37 / 0.35);
 }

@@ -6,6 +6,7 @@
 import { criarVisualizador } from '../fotos/visualizador.js';
 import { escaparHtml } from '../../nucleo/dom.js';
 import { criarFolheador, PAGINAS as PAGINAS_DO_LIVRO } from './folheador-3d.js';
+import { urlDoFundo } from './paginas-vivas.js';
 
 const PAGINAS = PAGINAS_DO_LIVRO;
 
@@ -51,10 +52,18 @@ export function iniciarFotosDoLivro() {
       folheador?.abrir(0);
       return;
     }
-    // página diagramada dentro do capítulo: abre o livro 3D nela
+    // página diagramada dentro do capítulo: abre a página ampliada, com zoom
+    // (as setas passam pelas outras páginas e fotos do capítulo)
     const pagina = evento.target.closest('[data-abrir-pagina]');
     if (pagina && !evento.target.closest('a')) {
-      folheador?.abrir(PAGINAS.indexOf(Number(pagina.dataset.abrirPagina)));
+      const capitulo = pagina.closest('[data-texto-capitulo]');
+      const itens = [...capitulo.querySelectorAll('[data-abrir-pagina]')].map((el) => {
+        const n = Number(el.dataset.abrirPagina);
+        const nome = n === 1 ? 'Capa do livro' : `Página ${n} do livro`;
+        return { src: urlDoFundo(n), alt: nome, titulo: nome, credito: '' };
+      });
+      const todas = [...capitulo.querySelectorAll('[data-abrir-pagina]')];
+      visualizador.abrir(itens, todas.indexOf(pagina));
       return;
     }
     // botão do leitor: ver o capítulo atual como no livro impresso
