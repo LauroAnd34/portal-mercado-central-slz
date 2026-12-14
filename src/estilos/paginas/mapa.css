@@ -1071,6 +1071,9 @@
 .explorar__filtros[open] > summary {
   margin-bottom: var(--e-2);
 }
+.explorar__filtros .chip--todas {
+  margin-top: var(--e-2);
+}
 
 /* ---------- Celular: só o essencial de cara ---------- */
 @media (max-width: 980px) {

@@ -19,22 +19,24 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
   let pagina = 0;
   let total = 1;
   let passo = 1;
+  let limite = 0;
+  let esperaRolagem;
+  const posicaoDaPagina = (indice) => Math.min(indice * passo, limite);
   const status = leitor.querySelector('[data-status-pagina]');
   const deslizador = leitor.querySelector('[data-deslizador-pagina]');
-  const reduzido = () =>
-    document.documentElement.dataset.movimento === 'reduzido' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const medir = () => {
     if (!ativo) return;
     const largura = texto.clientWidth;
+    if (!largura) return;
     const colunas = largura >= 960 ? 2 : 1;
+    texto.classList.toggle('leitor__texto--duas-colunas', colunas === 2);
     texto.style.columnWidth = `${Math.floor((largura - VAO * (colunas - 1)) / colunas)}px`;
     texto.style.columnGap = `${VAO}px`;
     passo = largura + VAO;
-    total = Math.max(1, Math.round((texto.scrollWidth + VAO) / passo));
+    limite = Math.max(0, texto.scrollWidth - largura);
+    total = 1 + Math.ceil(Math.max(0, limite - 2) / passo);
     deslizador.max = String(total);
-    irPara(Math.min(pagina, total - 1), { suave: false });
+    irPara(Math.min(pagina, total - 1));
   };
 
   const atualizarStatus = () => {
@@ -46,9 +48,10 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     deslizador.setAttribute('aria-valuetext', `Página ${pagina + 1} de ${total}`);
   };
 
-  function irPara(nova, { suave = true } = {}) {
+  function irPara(nova) {
+    clearTimeout(esperaRolagem);
     pagina = Math.max(0, Math.min(nova, total - 1));
-    texto.scrollTo({ left: pagina * passo, behavior: suave && !reduzido() ? 'smooth' : 'auto' });
+    texto.scrollTo({ left: posicaoDaPagina(pagina), behavior: 'instant' });
     atualizarStatus();
   }
 
@@ -63,18 +66,17 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
 
   // algo dentro do texto foi trazido à vista (leitura em voz alta, busca, marcador):
   // descobre em que página ficou
-  let esperaRolagem;
   texto.addEventListener('scroll', () => {
     if (!ativo) return;
     clearTimeout(esperaRolagem);
     esperaRolagem = setTimeout(() => {
-      const calculada = Math.round(texto.scrollLeft / passo);
-      if (calculada !== pagina) {
-        pagina = calculada;
-        atualizarStatus();
-      }
-      // garante o alinhamento exato com a página
-      if (Math.abs(texto.scrollLeft - pagina * passo) > 2) irPara(pagina, { suave: false });
+      const esquerda = texto.scrollLeft;
+      if (Math.abs(esquerda - posicaoDaPagina(pagina)) <= 2) return;
+      const anterior = Math.min(total - 1, Math.floor(esquerda / passo));
+      const seguinte = Math.min(total - 1, anterior + 1);
+      const maisPerto = Math.abs(esquerda - posicaoDaPagina(anterior)) <
+        Math.abs(esquerda - posicaoDaPagina(seguinte)) ? anterior : seguinte;
+      irPara(maisPerto);
     }, 120);
   });
 
@@ -181,7 +183,7 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     }
   });
   deslizador.addEventListener('input', () =>
-    irPara(Number(deslizador.value) - 1, { suave: false }),
+    irPara(Number(deslizador.value) - 1),
   );
   leitor.querySelector('[data-pagina-anterior]')?.addEventListener('click', () => anterior());
   leitor.querySelector('[data-pagina-proxima]')?.addEventListener('click', () => proxima());
@@ -209,6 +211,7 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
     desligar() {
       ativo = false;
       clearTimeout(temporizador);
+      clearTimeout(esperaRolagem);
       document.body.classList.remove('leitura-paginada', 'leitura-sem-ferramentas');
       texto.style.columnWidth = '';
       texto.style.columnGap = '';
@@ -219,7 +222,7 @@ export function criarPaginador({ leitor, texto, aoPrecisarDeOutroCapitulo, minut
       if (!ativo) return;
       requestAnimationFrame(() => {
         medir();
-        irPara(irParaFim ? total - 1 : 0, { suave: false });
+        irPara(irParaFim ? total - 1 : 0);
       });
     },
     get ativo() {

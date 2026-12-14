@@ -95,6 +95,13 @@ export function iniciarLeitor(leitor) {
       <p class="leitor__tempo">Tempo de leitura: cerca de ${capitulo.minutos} minuto${capitulo.minutos > 1 ? 's' : ''}</p>
       ${repositorioDoLivro.renderizarCapitulo(capitulo)}`;
 
+    const conteudo = [...elementos.texto.children].slice(2);
+    elementos.texto.classList.toggle(
+      'leitor__texto--ilustrado',
+      conteudo.some((bloco) => bloco.matches('.figura-pagina')) &&
+        conteudo.every((bloco) => bloco.matches('.figura-pagina, .figura-livro') || !bloco.textContent.trim()),
+    );
+
     // animação de troca de capítulo (direção conforme avança ou volta)
     elementos.texto.classList.remove('entrando', 'voltando');
     void elementos.texto.offsetWidth;

@@ -42,7 +42,7 @@ const formatarDistanciaCurta = (km) =>
 
 let pontos = prepararPontos(PONTOS_TURISTICOS, MERCADO_CENTRAL, CATEGORIAS, rotaGuardadaDoPonto);
 const estado = {
-  categoriasAtivas: new Set(Object.keys(CATEGORIAS)),
+  categoriaSelecionada: null,
   termo: '',
   selecionadoId: null,
   minhaPosicao: null, // [lat, lon]: só existe se a pessoa permitir
@@ -78,28 +78,35 @@ try {
 el.filtros.innerHTML = Object.entries(CATEGORIAS)
   .map(
     ([id, categoria]) => `
-    <li><button type="button" class="chip" data-categoria="${id}" aria-pressed="true">
+    <li><button type="button" class="chip" data-categoria="${id}" aria-pressed="false">
       <span class="chip__ponto" style="background:${categoria.cor}" aria-hidden="true"></span>${escaparHtml(categoria.nome)}
     </button></li>`,
   )
   .join('');
 
+const mostrarTodas = document.querySelector('[data-filtros-todos]');
+
+function selecionarCategoria(categoria) {
+  estado.categoriaSelecionada = categoria;
+  for (const chip of el.filtros.querySelectorAll('[data-categoria]')) {
+    chip.setAttribute('aria-pressed', String(chip.dataset.categoria === categoria));
+  }
+  mostrarTodas?.setAttribute('aria-pressed', String(categoria === null));
+  const destino = pontos.find((ponto) => ponto.id === estado.selecionadoId);
+  const ocultouDestino = destino && destino.categoria !== categoria;
+  const ocultouMercado = estado.selecionadoId === MERCADO_CENTRAL.id && categoria !== 'mercados';
+  if (categoria && (ocultouDestino || ocultouMercado || estado.roteiro)) {
+    fecharDetalhes({ restaurarFoco: false, anunciarTotal: true });
+    return;
+  }
+  atualizarLista({ anunciarTotal: true });
+}
+
 el.filtros.addEventListener('click', (evento) => {
   const chip = evento.target.closest('[data-categoria]');
-  if (!chip) return;
-  const id = chip.dataset.categoria;
-  if (estado.categoriasAtivas.has(id)) estado.categoriasAtivas.delete(id);
-  else estado.categoriasAtivas.add(id);
-  chip.setAttribute('aria-pressed', String(estado.categoriasAtivas.has(id)));
-  atualizarLista({ anunciarTotal: true });
+  if (chip) selecionarCategoria(chip.dataset.categoria);
 });
-document.querySelector('[data-filtros-todos]')?.addEventListener('click', () => {
-  estado.categoriasAtivas = new Set(Object.keys(CATEGORIAS));
-  el.filtros
-    .querySelectorAll('[data-categoria]')
-    .forEach((c) => c.setAttribute('aria-pressed', 'true'));
-  atualizarLista({ anunciarTotal: true });
-});
+mostrarTodas?.addEventListener('click', () => selecionarCategoria(null));
 
 let esperaBusca;
 el.busca.addEventListener('input', () => {
@@ -112,7 +119,11 @@ el.busca.addEventListener('input', () => {
 
 /* ---------- Lista ---------- */
 function atualizarLista({ anunciarTotal = false } = {}) {
-  const visiveis = filtrarPontos(pontos, estado);
+  const { categoriaSelecionada, termo } = estado;
+  const categoriasAtivas = new Set(
+    categoriaSelecionada ? [categoriaSelecionada] : Object.keys(CATEGORIAS),
+  );
+  const visiveis = filtrarPontos(pontos, { categoriasAtivas, termo });
   el.lista.innerHTML = visiveis.length
     ? visiveis
         .map((p) => renderizarItem(p, p.id === estado.selecionadoId, miniatura(p.id)))
@@ -121,7 +132,9 @@ function atualizarLista({ anunciarTotal = false } = {}) {
   const texto = `${visiveis.length} ${visiveis.length === 1 ? 'ponto encontrado' : 'pontos encontrados'}`;
   el.contagem.textContent = texto;
   if (anunciarTotal) anunciar(texto);
-  mapa?.filtrar(visiveis.map((p) => p.id));
+  mapa?.filtrar(visiveis.map((p) => p.id), {
+    mostrarMercado: !categoriaSelecionada || categoriaSelecionada === 'mercados',
+  });
 }
 
 el.lista.addEventListener('click', (evento) => {
@@ -157,7 +170,7 @@ function afastarBotaoAcessibilidade() {
     window.dispatchEvent(new Event('resize'));
   });
 }
-function fecharDetalhes() {
+function fecharDetalhes({ restaurarFoco = true, anunciarTotal = false } = {}) {
   pararFala();
   pararPasseio();
   estado.roteiro = null;
@@ -169,7 +182,8 @@ function fecharDetalhes() {
   mapa?.selecionar(null, { mover: false });
   mapa?.limparRoteiro();
   history.replaceState(null, '', location.pathname + location.search);
-  atualizarLista();
+  atualizarLista({ anunciarTotal });
+  if (!restaurarFoco) return;
   (
     el.lista.querySelector(`[data-ponto="${anterior}"]`) ?? el.detalhes.querySelector('h3')
   )?.focus?.();

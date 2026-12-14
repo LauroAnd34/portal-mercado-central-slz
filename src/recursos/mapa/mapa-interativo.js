@@ -252,8 +252,10 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   const api = {
     mapa,
     /** Mostra só os pontos com estes ids. */
-    filtrar(ids) {
+    filtrar(ids, { mostrarMercado = true } = {}) {
       idsVisiveis = new Set(ids);
+      if (mostrarMercado) marcadorMercado.addTo(mapa);
+      else marcadorMercado.remove();
       for (const [id, { marcador }] of marcadores) {
         if (idsVisiveis.has(id)) marcador.addTo(mapa);
         else marcador.remove();
