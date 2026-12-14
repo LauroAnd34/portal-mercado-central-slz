@@ -17,28 +17,28 @@
     "otimizar-imagens": "python3 ferramentas/otimizar-imagens.py"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible": "^5.3.0",
-    "@fontsource/fraunces": "^5.3.0",
-    "@fontsource/merriweather": "^5.3.0",
-    "@fontsource/montserrat": "^5.3.0",
-    "@fontsource/opendyslexic": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/opendyslexic": "^5.3.1",
     "@fontsource/urbanist": "^5.3.1",
     "leaflet": "^1.9.4",
-    "marked": "^14.1.4",
-    "three": "^0.170.0"
+    "marked": "^18.4.1",
+    "three": "^0.187.0"
   },
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
-    "globals": "^17.14.0",
-    "jsdom": "^25.0.1",
-    "playwright": "^1.63.0",
-    "prettier": "^3.9.10",
-    "vite": "^6.4.5",
-    "vitest": "^5.1.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18"
