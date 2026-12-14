@@ -218,6 +218,64 @@
   border-bottom: 0;
   border-top-color: var(--cor-categoria);
 }
+/* nome do lugar em cima da foto: etiqueta de cartão-postal, em Fraunces */
+.marcador__nome {
+  position: absolute;
+  bottom: calc(100% + 0.5em);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 12em;
+  padding: 0.28em 0.7em 0.32em;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow:
+    0 0 0 1.5px var(--cor-categoria),
+    0 3px 8px #102d4966;
+  color: #12395c;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  /* a foto cresce com o zoom; o nome fica sempre do mesmo tamanho */
+  font-size: calc(0.8rem / var(--escala-marcador, 1));
+  font-variation-settings:
+    'SOFT' 50,
+    'WONK' 0;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.marcador--mercado .marcador__nome {
+  background: #144670;
+  color: #fff;
+  font-style: italic;
+  font-size: calc(0.86rem / max(1, var(--escala-marcador, 1)));
+  box-shadow:
+    0 0 0 2px #bed54a,
+    0 3px 8px #102d4980;
+}
+.mapa--nomes .marcador__nome,
+.marcador--mercado .marcador__nome,
+.marcador--selecionado .marcador__nome,
+.mapa .marcador:is(:hover, :focus-visible, .marcador--destacado) .marcador__nome {
+  opacity: 1;
+  transform: none;
+}
+.mapa .marcador--apagado .marcador__nome {
+  opacity: 0;
+}
+:root[data-contraste='alto'] .marcador__nome {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
 .mapa .leaflet-marker-icon .marcador__foto img {
   width: 100% !important;
   height: 100% !important;

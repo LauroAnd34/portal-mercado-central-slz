@@ -154,6 +154,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     const z = mapa.getZoom();
     const escala = Math.min(1.6, Math.max(0.55, 1 + (z - 14) * 0.15));
     elemento.style.setProperty('--escala-marcador', escala.toFixed(2));
+    // de perto, cada foto mostra o nome do lugar; de longe, só ao passar o mouse
+    elemento.classList.toggle('mapa--nomes', z >= (elemento.clientWidth < 600 ? 16 : 15));
   };
   mapa.on('zoomend', ajustarPeloZoom);
   ajustarPeloZoom();
@@ -183,14 +185,12 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   const marcadorMercado = L.marker(mercado.coordenadas, {
     icon: criarIconeDeCategoria(
       { cor: '#bed54a' },
-      { imagem: miniatura(mercado.id), mercado: true },
+      { imagem: miniatura(mercado.id), mercado: true, nome: mercado.nome },
     ),
     zIndexOffset: 1000,
     keyboard: true,
     title: mercado.nome,
-  })
-    .addTo(mapa)
-    .bindTooltip('Mercado Central, ponto de partida', { direction: 'top', offset: [0, -30] });
+  }).addTo(mapa);
   marcadorMercado.on('add', () =>
     rotularMarcador(marcadorMercado, `${mercado.nome}, ponto de partida`),
   );
@@ -203,11 +203,11 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     const categoria = categorias[ponto.categoria];
     const imagem = miniatura(ponto.id);
     const marcador = L.marker(ponto.coordenadas, {
-      icon: criarIconeDeCategoria(categoria, { imagem }),
+      icon: criarIconeDeCategoria(categoria, { imagem, nome: ponto.nome }),
       keyboard: true,
       title: ponto.nome,
       riseOnHover: true,
-    }).bindTooltip(ponto.nome, { direction: 'top', offset: [0, -40] });
+    });
     marcador.on('click', () => aoSelecionar?.(ponto.id));
     marcador.on('add', () => rotularMarcador(marcador, `${ponto.nome} (${categoria.nome})`));
     marcadores.set(ponto.id, { marcador, ponto, categoria, imagem });
@@ -265,7 +265,10 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       if (selecionadoId && marcadores.has(selecionadoId)) {
         const anterior = marcadores.get(selecionadoId);
         anterior.marcador.setIcon(
-          criarIconeDeCategoria(anterior.categoria, { imagem: anterior.imagem }),
+          criarIconeDeCategoria(anterior.categoria, {
+            imagem: anterior.imagem,
+            nome: anterior.ponto.nome,
+          }),
         );
         rotularMarcador(anterior.marcador, `${anterior.ponto.nome} (${anterior.categoria.nome})`);
       }
@@ -282,7 +285,9 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         return;
       }
       const { marcador, ponto, categoria, imagem } = marcadores.get(id);
-      marcador.setIcon(criarIconeDeCategoria(categoria, { selecionado: true, imagem }));
+      marcador.setIcon(
+        criarIconeDeCategoria(categoria, { selecionado: true, imagem, nome: ponto.nome }),
+      );
       rotularMarcador(marcador, `${ponto.nome} (${categoria.nome}), selecionado`);
       desenharRaios();
       // linha destacada Mercado → ponto, até a rota real chegar
