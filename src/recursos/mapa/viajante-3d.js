@@ -38,6 +38,11 @@ const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
 /* Tamanho de cada coisa em "unidades de cena" (pessoa = 1). */
 const ALTURA_PESSOA = 1;
 const COMPRIMENTO = { bicicleta: 1.15, moto: 1.45, carro: 2.2 };
+// Centro das manoplas nos modelos já normalizados e virados para +Z.
+const GUIDOES = {
+  bicicleta: { manopla: [0.121, 0.608, 0.283], inclinacao: 0.95 },
+  moto: { manopla: [0.285, 0.706, 0.129], inclinacao: 0.64 },
+};
 
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
@@ -172,6 +177,58 @@ function girarOsso(osso, base, angulo) {
   osso.quaternion.copy(base).multiply(giro.setFromAxisAngle(eixoX, angulo));
 }
 
+function orientarOsso(osso, rotacao) {
+  const inversaDoPai = osso.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  osso.quaternion.copy(inversaDoPai.multiply(rotacao));
+}
+
+function apontarOsso(osso, filho, alvo) {
+  const origem = osso.getWorldPosition(new THREE.Vector3());
+  const atual = filho.getWorldPosition(new THREE.Vector3()).sub(origem).normalize();
+  const direcao = alvo.clone().sub(origem).normalize();
+  const rotacao = new THREE.Quaternion().setFromUnitVectors(atual, direcao);
+  orientarOsso(osso, rotacao.multiply(osso.getWorldQuaternion(new THREE.Quaternion())));
+}
+
+function segurarGuidao(ossos, { manopla, inclinacao }) {
+  const abdome = ossos.Abdomen;
+  const inclinar = new THREE.Quaternion().setFromAxisAngle(eixoX, inclinacao);
+  orientarOsso(abdome, inclinar.multiply(abdome.getWorldQuaternion(new THREE.Quaternion())));
+  const rotacaoDaMao = new THREE.Quaternion().setFromAxisAngle(eixoX, Math.PI * 0.58);
+  const eixoDaPalma = new THREE.Vector3(0, 0.048, 0).applyQuaternion(rotacaoDaMao);
+
+  for (const lado of ['L', 'R']) {
+    const sinal = lado === 'L' ? 1 : -1;
+    const braco = ossos[`UpperArm${lado}`];
+    const antebraco = ossos[`LowerArm${lado}`];
+    const mao = ossos[`Fist${lado}`];
+    const ombro = braco.getWorldPosition(new THREE.Vector3());
+    const cotovelo = antebraco.getWorldPosition(new THREE.Vector3());
+    const pulso = mao.getWorldPosition(new THREE.Vector3());
+    const comprimentoBraco = ombro.distanceTo(cotovelo);
+    const comprimentoAntebraco = cotovelo.distanceTo(pulso);
+    const alvo = new THREE.Vector3(manopla[0] * sinal, manopla[1], manopla[2]).sub(eixoDaPalma);
+
+    // Dois segmentos de comprimento fixo. O cotovelo dobra para baixo e para fora.
+    const eixo = alvo.clone().sub(ombro);
+    const alcance = Math.min(eixo.length(), comprimentoBraco + comprimentoAntebraco - 0.0001);
+    eixo.normalize();
+    const dobra = new THREE.Vector3(sinal * 0.6, -1, -0.15);
+    dobra.addScaledVector(eixo, -dobra.dot(eixo)).normalize();
+    const avancar =
+      (comprimentoBraco ** 2 - comprimentoAntebraco ** 2 + alcance ** 2) / (2 * alcance);
+    const afastar = Math.sqrt(Math.max(0, comprimentoBraco ** 2 - avancar ** 2));
+    const alvoCotovelo = ombro
+      .clone()
+      .addScaledVector(eixo, avancar)
+      .addScaledVector(dobra, afastar);
+
+    apontarOsso(braco, antebraco, alvoCotovelo);
+    apontarOsso(antebraco, mao, alvo);
+    orientarOsso(mao, rotacaoDaMao);
+  }
+}
+
 async function montarAPe() {
   const p = await criarPessoa();
   const andar = p.acao('Walk');
@@ -245,9 +302,8 @@ async function montarSobreRodas(meioId, cor) {
   const ajuste =
     meioId === 'bicicleta' ? new THREE.Vector3(0, -0.07, 0.1) : new THREE.Vector3(0, 0.03, 0);
   p.modelo.position.add(banco.sub(quadril)).add(ajuste);
-  // braços esticados para o guidão
-  for (const lado of ['L', 'R'])
-    girarOsso(p.ossos[`UpperArm${lado}`], base[`UpperArm${lado}`], -0.9);
+  // Condutor e guidão compartilham a mesma origem e giram juntos nas curvas.
+  segurarGuidao(p.ossos, GUIDOES[meioId]);
   if (meioId === 'moto') {
     const capacete = new THREE.Mesh(
       new THREE.SphereGeometry(0.15, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
