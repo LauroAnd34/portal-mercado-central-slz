@@ -114,7 +114,9 @@ export function renderizarDetalhes(ponto, mercado, foto = null, deMim = null, co
       </button>`;
   const meios = MEIOS.map(
     (m) => `<button type="button" class="meio" data-meio="${m.id}" aria-pressed="${m.id === meio}">
-        ${m.icone}<span class="meio__nome">${m.nome}</span><span class="meio__tempo" data-tempo-meio="${m.id}">${tempos[m.id] ? formatarDuracao(tempos[m.id]) : m.servico ? '…' : 'app'}</span>
+        <span class="meio__icone" aria-hidden="true">${m.icone}</span>
+        <span class="meio__nome">${m.nome}</span>
+        <span class="meio__tempo" data-tempo-meio="${m.id}">${tempos[m.id] ? formatarDuracao(tempos[m.id]) : m.servico ? '…' : 'App'}</span>
       </button>`,
   ).join('');
   const meioAtual = MEIOS.find((m) => m.id === meio) ?? MEIOS[0];
