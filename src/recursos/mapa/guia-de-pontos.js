@@ -129,13 +129,13 @@ export function renderizarDetalhes(ponto, mercado, foto = null, deMim = null, co
       <h3 id="detalhes-titulo" tabindex="-1">${escaparHtml(ponto.nome)}</h3>
       <p class="detalhes__endereco">${distancias}</p>
     </div>
-    ${figura}
     <section class="como-chegar" aria-labelledby="como-chegar-titulo">
       <h4 id="como-chegar-titulo" class="como-chegar__titulo">Como chegar</h4>
       ${origens}
       <div class="meios" role="group" aria-label="Meio de transporte">${meios}</div>
       <div class="detalhes__rota" data-area-rota aria-live="polite"></div>
     </section>
+    ${figura}
     <p>${escaparHtml(ponto.descricao)}</p>
     <div class="detalhes__mais">
       <button type="button" class="botao botao--texto botao--pequeno" data-ouvir-ponto>Ouvir</button>

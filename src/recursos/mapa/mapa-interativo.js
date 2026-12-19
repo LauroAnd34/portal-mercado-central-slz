@@ -6,6 +6,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { criarIconeDeCategoria } from './icones.js';
 import { caminhoDoPonto } from './rotas-guardadas.js';
+import { animarViajante } from './viajante-na-rota.js';
 import { miniatura } from '../../dados/fotos-mapa.js';
 
 /** Caminho pelas ruas do Mercado até o ponto (ou linha reta, se não houver). */
@@ -176,6 +177,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   /* ---------- Raios: linhas do Mercado até cada ponto ---------- */
   const camadaRaios = L.layerGroup().addTo(mapa);
   const camadaRota = L.layerGroup().addTo(mapa);
+  let pararViajante;
   const camadaRoteiro = L.layerGroup().addTo(mapa);
   const camadaMinhaPosicao = L.layerGroup().addTo(mapa);
   let marcadorEu = null;
@@ -216,6 +218,36 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
   let selecionadoId = null;
   let emRoteiro = false; // com um roteiro aberto, as ligações radiais somem
   let idsVisiveis = new Set(pontos.map((p) => p.id));
+  let mercadoVisivel = true;
+  let focoRota = null;
+
+  function atualizarMarcadores() {
+    const aplicarFoco = (marcador, oculto) => {
+      const icone = marcador?.getElement();
+      if (!icone) return;
+      icone.classList.toggle('marcador--fora-da-rota', oculto);
+      icone.inert = oculto;
+    };
+    const atualizar = (marcador, filtrado, naRota) => {
+      if (filtrado || naRota) {
+        marcador.addTo(mapa);
+        aplicarFoco(marcador, Boolean(focoRota && !naRota));
+      } else {
+        marcador.remove();
+      }
+    };
+    atualizar(
+      marcadorMercado,
+      mercadoVisivel,
+      Boolean(focoRota && (!focoRota.deMim || focoRota.destino === mercado.id)),
+    );
+    for (const [id, { marcador }] of marcadores) {
+      atualizar(marcador, idsVisiveis.has(id), focoRota?.destino === id);
+    }
+    const ocultarLocalizacao = Boolean(focoRota && !focoRota.deMim);
+    aplicarFoco(marcadorEu, ocultarLocalizacao);
+    circuloPrecisao?.getElement()?.classList.toggle('marcador--fora-da-rota', ocultarLocalizacao);
+  }
 
   const desenharRaios = () => {
     camadaRaios.clearLayers();
@@ -254,12 +286,8 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     /** Mostra só os pontos com estes ids. */
     filtrar(ids, { mostrarMercado = true } = {}) {
       idsVisiveis = new Set(ids);
-      if (mostrarMercado) marcadorMercado.addTo(mapa);
-      else marcadorMercado.remove();
-      for (const [id, { marcador }] of marcadores) {
-        if (idsVisiveis.has(id)) marcador.addTo(mapa);
-        else marcador.remove();
-      }
+      mercadoVisivel = mostrarMercado;
+      atualizarMarcadores();
       desenharRaios();
     },
     /** Destaca um ponto (ou o Mercado) e centraliza a vista. */
@@ -275,7 +303,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         rotularMarcador(anterior.marcador, `${anterior.ponto.nome} (${anterior.categoria.nome})`);
       }
       selecionadoId = id;
-      camadaRota.clearLayers();
+      api.limparRota();
       if (id) {
         camadaRoteiro.clearLayers();
         emRoteiro = false;
@@ -312,13 +340,16 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
       }
     },
     /** Desenha a rota real (ou aproximada), com rótulo de distância e tempo no meio. */
-    desenharRota(coordenadas, cor, rotulo = '') {
-      camadaRota.clearLayers();
+    desenharRota(coordenadas, cor, rotulo = '', meioId, { deMim = false } = {}) {
+      focoRota = { destino: selecionadoId, deMim };
+      limparCamadaRota();
+      atualizarMarcadores();
       L.polyline(coordenadas, {
         color: '#ffffff',
         weight: 10,
         opacity: 0.95,
         lineJoin: 'round',
+        smoothFactor: 0,
       }).addTo(camadaRota);
       L.polyline(coordenadas, {
         color: cor,
@@ -326,6 +357,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
         opacity: 1,
         lineJoin: 'round',
         className: 'mapa__rota',
+        smoothFactor: 0,
       }).addTo(camadaRota);
       if (rotulo && coordenadas.length > 1) {
         const meio = coordenadas[Math.floor(coordenadas.length / 2)];
@@ -339,6 +371,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           .setContent(rotulo)
           .addTo(camadaRota);
       }
+      pararViajante = animarViajante(mapa, camadaRota, coordenadas, meioId, cor, semAnimacao);
       mapa.flyToBounds(L.latLngBounds(coordenadas), {
         ...margens(),
         maxZoom: 17,
@@ -467,7 +500,11 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     },
     /** Apaga o caminho desenhado (ex.: enquanto espera a localização da pessoa). */
     limparRota() {
-      camadaRota.clearLayers();
+      limparCamadaRota();
+      if (focoRota) {
+        focoRota = null;
+        atualizarMarcadores();
+      }
     },
     limparRoteiro() {
       apagarForaDoRoteiro(null);
@@ -496,6 +533,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           alt: 'Sua localização',
         }).addTo(camadaMinhaPosicao);
         circuloPrecisao = L.circle(coordenadas, {
+          className: 'localizacao-precisao',
           radius: 1,
           color: '#1a73e8',
           weight: 1,
@@ -503,6 +541,7 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
           fillOpacity: 0.12,
           interactive: false,
         }).addTo(camadaMinhaPosicao);
+        atualizarMarcadores();
       }
       marcadorEu.setLatLng(coordenadas);
       circuloPrecisao.setLatLng(coordenadas);
@@ -541,6 +580,12 @@ export function criarMapaInterativo(elemento, { mercado, pontos, categorias, aoS
     },
     redimensionar: () => mapa.invalidateSize(),
   };
+
+  function limparCamadaRota() {
+    pararViajante?.();
+    pararViajante = undefined;
+    camadaRota.clearLayers();
+  }
 
   desenharRaios();
   mapa.setView(mercado.coordenadas, 16, { animate: false });

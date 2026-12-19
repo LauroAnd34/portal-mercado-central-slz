@@ -210,14 +210,22 @@ export function iniciarLeitor(leitor) {
   // o botão de acessibilidade (que fica por cima de tudo) sobe para não cobrir a gaveta
   const afastarBotaoAcessibilidade = (folha) => {
     requestAnimationFrame(() => {
-      if (folha && usaGaveta()) {
-        const altura = window.innerHeight - folha.getBoundingClientRect().top;
-        document.body.style.setProperty('--reserva-base', `${Math.round(altura + 8)}px`);
-      } else document.body.style.removeProperty('--reserva-base');
+      const barras = emTelaCheia() ? barrasInferiores : [];
+      const elementos = folha && usaGaveta() ? [...barras, folha] : barras;
+      const alturas = elementos
+        .filter((elemento) => elemento.getClientRects().length)
+        .map((elemento) => window.innerHeight - elemento.getBoundingClientRect().top);
+      const altura = Math.max(0, ...alturas);
+      const reserva = altura ? `${Math.ceil(altura + 8)}px` : '';
+      if (document.body.style.getPropertyValue('--reserva-base') === reserva) return;
+      document.body.style.setProperty('--reserva-base', reserva);
       window.dispatchEvent(new Event('resize'));
     });
   };
   let folhaAberta = null;
+  const barrasInferiores = [...leitor.querySelectorAll('.leitor__barra, [data-rodape-leitura]')];
+  const observadorDasBarras = new ResizeObserver(() => afastarBotaoAcessibilidade(folhaAberta));
+  barrasInferiores.forEach((barra) => observadorDasBarras.observe(barra));
   let gatilhoFolha = null;
   const fecharFolha = ({ devolverFoco = true } = {}) => {
     if (!folhaAberta) return;
@@ -295,14 +303,13 @@ export function iniciarLeitor(leitor) {
     if (textoFoco) textoFoco.textContent = ativo ? 'Sair' : 'Ampliar';
     fecharFolha({ devolverFoco: false });
     document.body.classList.toggle('modo-foco', ativo);
-    // o botão de acessibilidade se afasta das barras da leitura
-    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     paginador ??= criarPaginas();
     // com letras muito grandes, cada página teria poucas palavras: o texto rola
     const letrasGrandes = document.documentElement.dataset.letras === 'grandes';
     if (ativo && ler(CHAVE_PAGINAS, true) && !letrasGrandes) paginador.ligar();
     if (ativo && letrasGrandes) mostrarModoPaginas(false);
     if (!ativo) paginador.desligar();
+    afastarBotaoAcessibilidade(null);
     if (ativo) {
       gatilhoFoco = document.activeElement;
       definirSumario(false); // na tela cheia o sumário vira gaveta: começa fechado

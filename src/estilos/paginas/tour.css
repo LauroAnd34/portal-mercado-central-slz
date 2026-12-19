@@ -150,6 +150,7 @@
 }
 
 .tour__correr {
+  margin-block-end: 3.5rem;
   min-width: var(--alvo-min);
   min-height: var(--alvo-min);
   padding: var(--e-2) var(--e-3);
@@ -488,10 +489,6 @@ body.tour-em-tela-cheia {
   .pagina-tour {
     --altura-nav-inferior: 0px;
     padding-bottom: 0;
-  }
-  /* não deixa o botão de acessibilidade cobrir o "Correr" */
-  .pagina-tour .tour__correr {
-    margin-right: 4.5rem;
   }
 }
 

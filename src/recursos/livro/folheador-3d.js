@@ -114,7 +114,7 @@ export function criarFolheador() {
     const lado = duplo
       ? Math.min((largura - 36) / 2, altura - 8)
       : Math.min(largura - 24, altura - 8);
-    livro.style.setProperty('--lado', `${Math.max(140, Math.floor(lado))}px`);
+    livro.style.setProperty('--lado', `${Math.max(1, Math.floor(lado))}px`);
     livro.classList.toggle('folheador__livro--duplo', duplo);
   };
 

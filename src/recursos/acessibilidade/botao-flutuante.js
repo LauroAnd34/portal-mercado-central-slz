@@ -47,10 +47,11 @@ export function iniciarBotaoFlutuante() {
   document.body.append(sonda);
   const seguro = () => {
     const c = getComputedStyle(sonda);
+    const reservaBase = parseFloat(document.body.style.getPropertyValue('--reserva-base')) || 0;
     return {
       t: parseFloat(c.paddingTop) || 0,
       r: parseFloat(c.paddingRight) || 0,
-      b: parseFloat(c.paddingBottom) || 0,
+      b: Math.max(reservaBase, parseFloat(c.paddingBottom) || 0),
       l: parseFloat(c.paddingLeft) || 0,
     };
   };

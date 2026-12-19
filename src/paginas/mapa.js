@@ -336,7 +336,9 @@ el.detalhes.addEventListener('click', async (evento) => {
  * Desenha o caminho até o ponto com o meio e a origem escolhidos.
  * Rotas a partir do Mercado já vêm calculadas (instantâneas, funcionam sem internet).
  */
+let ultimaConsultaDeRota = 0;
 async function tracarRota(ponto) {
+  const consulta = ++ultimaConsultaDeRota;
   const meio = meioPorId(estado.meio);
   const deMim = estado.origemRota === 'mim' && estado.minhaPosicao;
   const origem = deMim ? estado.minhaPosicao : MERCADO_CENTRAL.coordenadas;
@@ -386,7 +388,8 @@ async function tracarRota(ponto) {
   // tempo pela distância das ruas, com a velocidade média real de cada meio em São Luís
   rota.minutos = minutosPorDistancia(meio.id, rota.distanciaKm);
 
-  if (estado.selecionadoId !== ponto.id) return; // a pessoa trocou de lugar no meio do cálculo
+  if (consulta !== ultimaConsultaDeRota || estado.selecionadoId !== ponto.id || !area.isConnected)
+    return;
   area.innerHTML = renderizarRota(rota, meio.id, { deMim: Boolean(deMim) });
   const tempo = el.detalhes.querySelector(`[data-tempo-meio="${meio.id}"]`);
   if (tempo) tempo.textContent = `${rota.minutos} min`;
@@ -400,6 +403,8 @@ async function tracarRota(ponto) {
     rota.coordenadas,
     deMim ? '#1a73e8' : ponto.categoriaInfo.cor,
     `${formatarDistanciaCurta(rota.distanciaKm)} · ${minutos} ${meio.nome.toLowerCase()}`,
+    meio.id,
+    { deMim: Boolean(deMim) },
   );
 }
 

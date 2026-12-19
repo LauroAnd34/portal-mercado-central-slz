@@ -412,6 +412,15 @@ kbd {
 .nav-inferior {
   display: none;
 }
+@media (max-width: 860px) and (max-height: 500px) and (orientation: landscape) {
+  :root[data-letras='grandes'] {
+    --altura-nav-inferior: 0px;
+  }
+
+  :root[data-letras='grandes'] .nav-inferior {
+    position: static;
+  }
+}
 @media (max-width: 860px) {
   :root {
     --altura-nav-inferior: calc(3.75rem + env(safe-area-inset-bottom));

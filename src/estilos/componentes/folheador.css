@@ -63,6 +63,36 @@
   cursor: default;
 }
 
+@media (max-width: 540px), (max-height: 520px) {
+  .folheador__topo,
+  .folheador__base {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .folheador :is(.folheador__topo, .folheador__base) .botao-3d:not(.botao-3d--texto) {
+    flex: 0 0 46px;
+    min-width: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .folheador__titulo {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .folheador__barra input {
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root[data-letras='grandes'] .folheador__titulo {
+    font-size: clamp(1.05rem, 5vw, 1.5rem);
+  }
+}
+
 /* palco com perspectiva: dá a profundidade da folha virando */
 .folheador__palco {
   display: grid;

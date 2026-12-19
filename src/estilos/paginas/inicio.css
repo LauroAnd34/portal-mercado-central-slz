@@ -260,6 +260,12 @@
 }
 .caminhos__topo .titulo-modulo {
   margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.caminhos__topo .titulo-modulo h2 {
+  max-inline-size: min(100%, 22ch);
+  overflow-wrap: anywhere;
 }
 .titulo-modulo.titulo-modulo--claro h2 {
   color: #fff;
